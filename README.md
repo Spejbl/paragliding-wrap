@@ -1,8 +1,8 @@
-# Season Wrap
+# Paragliding Wrap
 
 Your paragliding year as tap-through story cards, made from your own XContest flights.
 
-Open **https://spejbl.github.io/season-wrap/**, add the JSON export of your flight list
+Open **https://spejbl.github.io/paragliding-wrap/**, add the JSON export of your flight list
 (on xcontest.org, the list of your flights for a season, then **Export: JSON** under the list),
 and play your year: records, trips on a map, top launches, the kind of pilot you are.
 Share it as a video for a story or a reel, a carousel for a post, single cards, or a link.
