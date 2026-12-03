@@ -796,9 +796,20 @@ function deckFor(s,opt={}){
   }
 
   {
-    const mar=s.km/42.195;
-    const line=pick('dist',[mar>=1?`That's ${nice(mar)} ${pl(+nice(mar),'marathon','marathons')}. Without the running.`:`That's ${Math.round(mar*100)}% of a marathon. Without the running.`,
-      s.km>=344&&'Further than London to Paris, as the crow flies.',s.km>=68&&`Like crossing the English Channel ${Math.round(s.km/34)} times.`,s.km>=1200&&'The whole Alps, end to end. Roughly.']);
+    /* the distance next to a yardstick of its own size: only ones the total is 0.3 to 10 times of, the closest ones
+       first, and the wording follows the ratio (part of it / about it / a bit more / n times) */
+    const YARD=[[42.195,'mar'],[34,'ch'],[344,'lp'],[1200,'alps'],[1200,'xa'],[5570,'nyl'],[17000,'syd'],[40075,'earth']];
+    const say=(k,r)=>{const p=Math.round(r*100),n=nice(r),f=r<.9?0:r<=1.12?1:r<1.6?2:3,T={
+      mar:[`That's ${p}% of a marathon. Without the running.`,'A whole marathon. Without the running.','A bit more than a marathon. Without the running.',`That's ${n} marathons. Without the running.`],
+      ch:[`${p}% of the way across the English Channel.`,'Like crossing the English Channel.','Further than across the English Channel.',`Like crossing the English Channel ${n} times.`],
+      lp:[`${p}% of the way from London to Paris, as the crow flies.`,'About London to Paris, as the crow flies.','Further than London to Paris, as the crow flies.',`London to Paris ${n} times, as the crow flies.`],
+      alps:[`${p}% of the Alps, end to end.`,'The whole Alps, end to end. Roughly.','More than the whole Alps, end to end.',`The Alps end to end, ${n} times.`],
+      xa:[`${p}% of a Red Bull X-Alps route. Without the hiking.`,'About a Red Bull X-Alps route. Without the hiking.','More than a Red Bull X-Alps route. Without the hiking.',`The Red Bull X-Alps route ${n} times. Without the hiking.`],
+      nyl:[`${p}% of the way from New York to London.`,'About New York to London. No plane needed.','Further than New York to London.',`New York to London ${n} times.`],
+      syd:[`${p}% of the way from London to Sydney.`,'About London to Sydney. On a paraglider.','Further than London to Sydney.',`London to Sydney ${n} times.`],
+      earth:[`${p}% of the way around the Earth.`,'About once around the Earth.','More than once around the Earth.',`${n} times around the Earth.`]};return T[k][f]};
+    const fit=YARD.map(([d,k])=>({k,r:s.km/d})).filter(o=>o.r>=.3&&o.r<=10),good=fit.filter(o=>o.r>=.8);
+    const line=s.km<1?'Every metre counts.':pick('dist',(good.length?good:fit).map(o=>say(o.k,o.r)).concat(fit.length?[]:s.km<100?[`That's ${Math.max(1,Math.round(s.km/42.195*100))}% of a marathon. Without the running.`]:[`That's ${nice(s.km/40075)} times around the Earth.`]));
     const tr=s.track&&s.track>s.km*1.2?s.track:null;
     stat('distance',{kick:'You flew',big:k=>kmTot(s.km*k),unit:'km',after:'in total.',
       lines:[[line,'hi'],tr&&[`Counting every turn, your GPS track is ${kmTot(tr)} km.`,'ink'],[`Average flight: ${fk(s.avgKm,1)} km.`,'sub']],
