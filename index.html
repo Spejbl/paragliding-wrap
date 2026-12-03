@@ -453,22 +453,11 @@ function moments(s){
 const THEME_OF={'The XC Hunter':'alpine','The Thermal Hunter':'alpine','The Triangle Nerd':'alpine','The Last One Down':'alpine',
   'The Globetrotter':'atlas','The Site Collector':'atlas','The Dawn Patrol':'dawn','The Fresh Wing':'dawn','The Glass-off Chaser':'sunset',
   'The Local Legend':'day','The Lap Machine':'day'};
-/* a guess card before one of the big numbers: the real value (rounded) and two decoys */
-function guessOf(s){
-  const h=hash(s.name+'|'+s.year+'|guess'),Q=[['km',s.km],s.sec>=3600&&['h',s.sec/3600]].filter(Boolean),[q,real]=Q[h%Q.length];
-  const r2=x=>{if(x<10)return Math.max(1,Math.round(x));const p=10**(Math.floor(Math.log10(x))-1);return Math.round(x/p)*p};
-  const M=[[.45,1.8],[.5,2.2],[.6,2.5],[.4,1.6]][(h>>>4)%4];
-  const v=real<10?[r2(real),Math.max(1,Math.round(real/2.5)),Math.round(real*2.4)+2]:[r2(real),r2(real*M[0]),r2(real*M[1])];
-  for(let i=1;i<3;i++){let k=0;const step=Math.max(1,r2(v[0]*.2));while(k++<30&&v.slice(0,i).some(x=>Math.abs(x-v[i])<Math.max(1,v[0]*.15)))v[i]=i===1?Math.max(0,v[i]-step):v[i]+step}
-  const order=[0,1,2].sort((a,b)=>hash(h+'|'+a)%97-hash(h+'|'+b)%97);
-  return {q,real,opts:order.map(i=>v[i]),ans:order.indexOf(0)};
-}
 function plan(s){
-  const M=moments(s),G=guessOf(s),core=(s.sec?8:7)+1,K=Math.min(5,15-core,M.length),m=M.slice(0,K).reverse().map(x=>x.id);
+  const M=moments(s),core=s.sec?8:7,K=Math.min(5,15-core,M.length),m=M.slice(0,K).reverse().map(x=>x.id);
   const ids=['intro','flights',s.sec&&'airtime','distance',m[0],'months',m[1],'launches',...m.slice(2),'type','outro'].filter(Boolean);
-  ids.splice(ids.indexOf({km:'distance',n:'flights',h:'airtime'}[G.q]),0,'guess');
   const P=persona(s);
-  return {ids,moments:M,chosen:new Set(m),persona:P,guess:G,theme:THEME_OF[P.k]||'day'};
+  return {ids,moments:M,chosen:new Set(m),persona:P,theme:THEME_OF[P.k]||'day'};
 }
 /* a wrap-up as a link: the year's flights as compact JSON (deflated by the page), letters and digits only,
    so it passes as a plain #name. 5 bytes -> 7 base-62 characters; the last character says how long the last chunk is. */
@@ -732,7 +721,7 @@ function deckFor(s,opt={}){
   const pick=(k,a)=>{a=a.filter(Boolean);return a[hash(key+k)%a.length]};
   const range=s.ongoing?`1 Jan ${s.year} to today`:`Jan to Dec ${s.year}`,photo=opt.photo||null;
   const B={};
-  const card=(id,draw,say,o={})=>{B[id]={id,draw,say,foot:o.foot!==false,vars:o.vars||null,tap:o.tap,hold:o.hold,live:o.live}};
+  const card=(id,draw,say,o={})=>{B[id]={id,draw,say,foot:o.foot!==false,vars:o.vars||null}};
   const stat=(id,o)=>{B[id]={id,say:o.say,foot:true,lays:o.lays,draw:(c,t,p,st,C)=>statDraw(c,t,p,o,C.lay,C.mot)}};
   const trA=trackPts(seed,70,830,540,812,3,70);
   const tq=p=>contrast(p.ink,p.acc)>=contrast(p.bg,p.acc)?p.ink:p.bg;
@@ -1137,32 +1126,6 @@ function deckFor(s,opt={}){
     },`First flight ${dS(A)} at ${A.site}, ${s.ongoing?'latest':'last'} ${dS(Z)} at ${Z.site}.`);
   }
 
-  /* guess before the big number: tap an answer in the player; the video and the saved card show it answered */
-  {
-    const G=PL.guess,fmt=v=>G.q==='km'?`${fi(v)} km`:G.q==='n'?`${v} ${pl(v,'flight','flights')}`:`${v} ${pl(v,'hour','hours')}`;
-    const Q={km:'How far do you think you flew this year?',n:'How many times do you think you launched this year?',h:'How many hours do you think you spent in the air?'}[G.q];
-    const more={km:'You flew further than you think.',n:'You launched more than you think.',h:'You were up there longer than you think.'}[G.q];
-    const gs={ans:null,at:0},pill=i=>({x:MX,y:840+i*190,w:W-2*MX,h:150});
-    card('guess',(c,t,p,st)=>{
-      T(c,pick('gq',['Quick question','Guess first','Before we tell you']),MX,400,64,700,p.ink);
-      WR(c,Q,MX,510,84,900,p.ink,{lh:1.05});
-      const r=st.carousel?0:st.final?1:st.auto?seg(st.el||0,2200,2650):gs.ans!=null?clamp(((st.now||0)-gs.at)/450):0,ch=st.auto||st.final?null:gs.ans,T2=tq(p);
-      G.opts.forEach((v,i)=>{const b=pill(i),a=seg(t,.1+i*.08,.45+i*.08),right=i===G.ans,mine=i===ch;
-        c.save();c.globalAlpha*=a*(r>0&&!right?1-.55*r:1);rr(c,b.x,b.y,b.w,b.h,b.h/2);c.fillStyle=al(p.ink,.1);c.fill();
-        if(right&&r>0){c.save();c.globalAlpha*=r;c.fillStyle=p.acc;c.fill();c.restore()}
-        c.strokeStyle=p.ink;c.lineWidth=mine?8:3;c.globalAlpha*=mine?1:.5;c.stroke();c.globalAlpha/=mine?1:.5;
-        const tw=T(c,fmt(v),b.x+b.w/2,b.y+b.h/2+26,72,900,right&&r>.5?T2:p.ink,{al:'center'});
-        if(mine&&!right&&r>0){c.font=F(tw,900);const w=c.measureText(fmt(v)).width;c.fillStyle=p.ink;c.fillRect(b.x+b.w/2-w/2-10,b.y+b.h/2,(w+20)*r,6)}
-        c.restore()});
-      if(st.carousel)T(c,'Swipe for the answer.',MX,1490,48,700,p.line);
-      else if(r===0&&!st.auto&&!st.final)T(c,'Tap your answer.',MX,1490,46,600,p.sub,{a:seg(t,.5,.9)});
-      else{const msg=ch==null?`It's about ${fmt(G.opts[G.ans])}.`:ch===G.ans?pick('gOK',['Spot on. You know your logbook.','Correct. Of course you knew.']):G.opts[ch]<G.opts[G.ans]?`More than that. ${more}`:'Less than that. But who is counting?';
-        WR(c,msg,MX,1490,48,700,p.line,{a:r})}
-    },`${Q} ${G.opts.slice(0,2).map(fmt).join(', ')} or ${fmt(G.opts[2])}? It's about ${fmt(G.opts[G.ans])}.`,{
-      tap:(x,y)=>{if(gs.ans!=null)return false;for(let i=0;i<3;i++){const b=pill(i);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){gs.ans=i;gs.at=performance.now();return true}}return false},
-      hold:el=>gs.ans==null&&el<15000,live:now=>gs.ans!=null&&now-gs.at<520});
-  }
-
   card('type',(c,t,p,st,C)=>{
     const W2=wc(p,p.acc);
     if(C.var==='card'){
@@ -1232,7 +1195,7 @@ function deckFor(s,opt={}){
   ids.forEach((id,i)=>{let r=fixed[id];
     if(!r){const nx=fixed[ids[i+1]];let n=0;do{r=pool[k++%pool.length]}while((r===prev||r===nx)&&++n<12)}
     B[id].role=r;prev=r});
-  return ids.map((id,i)=>{const C=B[id];return {id,say:C.say,role:C.role,theme:PL.theme,lay:C.lay||C.var||null,mot:C.mot||null,tap:C.tap,hold:C.hold,live:C.live,
+  return ids.map((id,i)=>{const C=B[id];return {id,say:C.say,role:C.role,theme:PL.theme,lay:C.lay||C.var||null,mot:C.mot||null,
     draw:(c,t,st={})=>{const p=pal[C.role];c.save();c.fillStyle=p.bg;c.fillRect(0,0,W,H);
       motif(c,LK.motif,p,seed+i*7);C.draw(c,t,p,st,C);if(C.foot)T(c,`${s.name} · ${s.year}`,MX,FOOT,30,600,p.sub);c.restore()}}});
 }
@@ -1411,10 +1374,10 @@ function go(i){
   $('#say').textContent=deck[cur].say;
 }
 function loop(now){
-  if(!held){const el=now-t0,t=reduced?1:clamp(el/ANIM),C=deck[cur],wait=!!(C.hold&&C.hold(el));
-    if(drawn<1||(C.live&&C.live(now))){C.draw(ctx,t,{el,now});drawn=t}
+  if(!held){const el=now-t0,t=reduced?1:clamp(el/ANIM),C=deck[cur];
+    if(drawn<1){C.draw(ctx,t,{el,now});drawn=t}
     $('#bars').children[cur].firstChild.style.width=Math.min(100,el/DUR*100)+'%';
-    if(el>=DUR&&!wait&&cur<deck.length-1)go(cur+1);}
+    if(el>=DUR&&cur<deck.length-1)go(cur+1);}
   raf=requestAnimationFrame(loop);
 }
 function openPlayer(){
@@ -1428,8 +1391,7 @@ function closePlayer(){$('#player').hidden=true;$('#share').hidden=true;if(viewi
 const resume=()=>{if(held){held=false;t0+=performance.now()-heldAt}};
 stage.addEventListener('pointerdown',()=>{downT=performance.now();holdT=setTimeout(()=>{held=true;heldAt=performance.now()},250)});
 stage.addEventListener('pointerup',e=>{clearTimeout(holdT);if(held){resume();return}
-  const r=stage.getBoundingClientRect(),C=deck[cur];
-  if(C.tap&&C.tap((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)){drawn=-1;t0=Math.min(t0,performance.now()-Math.max(0,DUR-2600));return}
+  const r=stage.getBoundingClientRect();
   go(e.clientX-r.left<r.width*.3?cur-1:cur+1)});
 stage.addEventListener('pointercancel',()=>{clearTimeout(holdT);resume()});
 $('#player').addEventListener('keydown',e=>{
@@ -1580,7 +1542,7 @@ $('#ex').addEventListener('click',e=>{e.preventDefault();openHash($('#ex').getAt
   if(!L||typeof L.h!=='string')return;$('#lastt').textContent=`Your last wrap-up: ${L.t}`;$('#last').hidden=false;
   $('#lastgo').addEventListener('click',()=>openHash(L.h,false));
   $('#lastx').addEventListener('click',()=>{try{localStorage.removeItem('season-wrap-last')}catch(e){}$('#last').hidden=true;$('#nm').focus()})})();
-window.__wrap={packYear,unpackYear,toB62,fromB62,plan,moments,guessOf,chapters,fromText,fromJson,jsonObjects,merge,seasons,years,stats,persona,deckFor,addFiles,makeVideo,encodeMp4,recordLive,get vid(){return vid},get vlog(){return vlog},defrag};
+window.__wrap={packYear,unpackYear,toB62,fromB62,plan,moments,chapters,fromText,fromJson,jsonObjects,merge,seasons,years,stats,persona,deckFor,addFiles,makeVideo,encodeMp4,recordLive,get vid(){return vid},get vlog(){return vlog},defrag};
 }
 </script>
 </body>
