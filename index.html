@@ -86,6 +86,18 @@ code{overflow-wrap:anywhere;font-size:14px}
 #share{position:fixed;inset:0;z-index:15;background:rgba(11,12,16,.78);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 #share[hidden]{display:none}
 #share .panel{background:#fff;color:#14161C;border-radius:20px;padding:18px;width:min(460px,100%);max-height:calc(100vh - 24px);overflow:auto;display:grid;gap:8px}
+#opts,#pick{display:grid;gap:8px}#opts[hidden],#pick[hidden]{display:none}
+#pkgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow:auto;padding:3px}
+.th{position:relative;padding:0;border:3px solid #2f6bff;border-radius:10px;overflow:hidden;background:#e3e5ea;aspect-ratio:4/5;cursor:pointer}
+.th canvas{display:block;width:100%;height:100%}
+.th .n{position:absolute;top:5px;right:5px;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#2f6bff;color:#fff;font:800 14px/26px Archivo,"Helvetica Neue",Arial,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.th[aria-pressed="false"]{border-color:transparent}.th[aria-pressed="false"] canvas{opacity:.4}
+.th[aria-pressed="false"] .n{background:rgba(255,255,255,.85);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.th:focus-visible{outline:3px solid #14161C;outline-offset:2px}
+.pkrow{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#4a4f5c}
+.pkrow button{min-height:44px;padding:0 4px;border:0;background:none;color:#14161C;font:800 15px Archivo,"Helvetica Neue",Arial,sans-serif;text-decoration:underline;cursor:pointer}
+#share .btn.line{background:transparent;color:#14161C;border:2px solid #14161C}
+#share .btn:disabled{opacity:.55;cursor:progress}
 #share h2{margin:0;font:900 22px/1.1 Archivo,"Helvetica Neue",Arial,sans-serif}
 .shnote{margin:0 0 4px;font-size:14px;line-height:1.4;color:#4a4f5c}
 .shnote.tag{margin:4px 0 0;text-align:center}.shnote a{color:#14161C;font-weight:800}
@@ -184,6 +196,7 @@ code{overflow-wrap:anywhere;font-size:14px}
 </div>
 <div id="share" role="dialog" aria-modal="true" aria-labelledby="shh" hidden>
   <div class="panel">
+    <div id="opts">
     <h2 id="shh">Share your wrap-up</h2>
     <p class="shnote" id="shnote"></p>
     <button class="opt2" id="vid" type="button"><b>Video</b><span>For a story or a reel on Instagram or Facebook. About a minute, no music: add a song there.</span></button>
@@ -194,6 +207,15 @@ code{overflow-wrap:anywhere;font-size:14px}
     <textarea id="lnk" readonly hidden aria-label="Link to this wrap-up"></textarea>
     <p class="shnote tag">Posting it? Tag <a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a>.</p>
     <button class="btn" id="shx" type="button">Done</button>
+    </div>
+    <div id="pick" hidden>
+      <h2 id="pkh">Pick the slides</h2>
+      <p class="shnote" id="pknote"></p>
+      <div id="pkgrid" role="group" aria-labelledby="pkh"></div>
+      <div class="pkrow"><span id="pkn" aria-live="polite"></span><button id="pkall" type="button">Clear all</button></div>
+      <button class="btn" id="pkgo" type="button" disabled>Preparing slides…</button>
+      <button class="btn line" id="pkback" type="button">Back</button>
+    </div>
   </div>
 </div>
 <div id="sheet" hidden>
@@ -1384,6 +1406,7 @@ function count(ev){if(!GC||location.hostname!==GC_HOST)return;
 const shareText=()=>`${stat.name}'s ${stat.year} in the air${SITE?` · make yours at ${SITE}`:''}`;
 let phoneShare=false,viewing=false,packed=null,linkH='';
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,withText=o=>IOS?{}:o;
 const canShareAll=fs=>{try{return !!(navigator.canShare&&navigator.canShare({files:fs}))}catch(e){return false}};
 
 /* player */
@@ -1422,7 +1445,7 @@ $('#player').addEventListener('keydown',e=>{
 $('#close').addEventListener('click',closePlayer);
 $('#shclose').addEventListener('click',()=>{$('#sheet').hidden=true;URL.revokeObjectURL($('#shimg').src);resume()});
 $('#save1').addEventListener('click',async()=>{const b=await blobOf(render(cur));
-  if(phoneShare){try{await navigator.share({files:[new File([b],fname(cur),{type:'image/png'})],text:shareText()});return}catch(err){if(err&&err.name==='AbortError')return}}
+  if(phoneShare){try{await navigator.share({files:[new File([b],fname(cur),{type:'image/png'})],...withText({text:shareText()})});return}catch(err){if(err&&err.name==='AbortError')return}}
   deliver(fname(cur),b,true)});
 $('#saveAll').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
   try{const files=[];for(let i=0;i<deck.length;i++){const b=await blobOf(render(i));files.push({name:fname(i),data:new Uint8Array(await b.arrayBuffer())})}
@@ -1430,7 +1453,7 @@ $('#saveAll').addEventListener('click',async e=>{const btn=e.currentTarget;btn.d
 $('#vid').addEventListener('click',async e=>{
   const btn=e.currentTarget;
   if(vid){const f=vfile();
-    if(canShare(f)){try{await navigator.share({files:[f],title:`${stat.name} · ${stat.year}`,text:shareText()});return}catch(err){if(err&&err.name==='AbortError')return}}
+    if(canShare(f)){try{await navigator.share({files:[f],...withText({title:`${stat.name} · ${stat.year}`,text:shareText()})});return}catch(err){if(err&&err.name==='AbortError')return}}
     deliver(vid.name,vid.blob,false,'video');return}
   const was=held;if(!was){held=true;heldAt=performance.now()}
   const lb=$('#vid b');btn.disabled=true;lb.textContent='Making the video 0%';
@@ -1519,11 +1542,11 @@ function openShare(){if(!held){held=true;heldAt=performance.now()}
   $('#shnote').textContent=phoneShare?'Each one opens your share menu: pick Instagram, Facebook or WhatsApp.'
     :coarse()?'Each one saves to your phone. Then post it from your gallery in Instagram or Facebook.'
     :'Each one saves to this computer. Post it at instagram.com or facebook.com, or send it to your phone.';
-  $('#carsub').textContent=`For a post: ${deck.length} slides to swipe through, sized 4:5 for the feed.`;
+  $('#carsub').textContent=`For a post: pick the slides (all ${deck.length} fit), sized 4:5 for the feed.`;
   $('#linksub').textContent=inArtifact()&&!SITE?'Opens this story for the people you share this page with. Your flights travel inside the link; nothing is uploaded.'
     :'Opens this story for anyone you send it to. Your flights travel inside the link; nothing is uploaded.';
   $('#share').hidden=false;$('#vid').focus()}
-function closeShare(){$('#share').hidden=true;$('#lnk').hidden=true;resume();$('#shareBtn').focus()}
+function closeShare(){if(pk)closePick();$('#share').hidden=true;$('#lnk').hidden=true;resume();$('#shareBtn').focus()}
 $('#shareBtn').addEventListener('click',openShare);
 $('#shx').addEventListener('click',closeShare);
 $('#share').addEventListener('click',e=>{if(e.target===$('#share'))closeShare()});
@@ -1533,11 +1556,34 @@ $('#share').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagatio
 const CH=1350,CY=300;
 function slide(i){const k=document.createElement('canvas');k.width=W;k.height=CH;const c=k.getContext('2d');c.translate(0,-CY);deck[i].draw(c,1,{final:true,carousel:true});return k}
 const jpgOf=k=>new Promise(r=>k.toBlob(r,'image/jpeg',.92));
-$('#car').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;count('saved-carousel');
-  try{const fs=[];for(let i=0;i<deck.length;i++){const b=await jpgOf(slide(i));fs.push(new File([b],`${base()}-slide-${pad(i+1)}.jpg`,{type:'image/jpeg'}))}
-    if(phoneShare&&canShareAll(fs)){try{await navigator.share({files:fs,text:shareText()});return}catch(err){if(err&&err.name==='AbortError')return}}
+/* pick the slides like in a gallery: all ticked, tap one to leave it out, numbers show the order. The slides are made
+   while you pick, so Share opens the share menu at once (Instagram > Feed makes it one carousel post, up to 20). */
+const MAXC=20;let pk=null;
+function pickN(){const on=pk.sel.filter(Boolean).length;let n=0;
+  pk.btns.forEach((b,i)=>{b.setAttribute('aria-pressed',String(pk.sel[i]));b.lastChild.textContent=pk.sel[i]?++n:''});
+  $('#pkn').textContent=`${on} of ${deck.length} picked`;$('#pkall').textContent=on===pk.sel.length?'Clear all':'Select all';
+  const go=$('#pkgo');go.disabled=!on||!pk.ready;go.textContent=!pk.ready?'Preparing slides…':!on?'Pick at least one':`${phoneShare?'Share':'Save'} ${on} ${pl(on,'slide','slides')}`}
+async function openPick(){const D=deck,me=pk={sel:D.map((_,i)=>i<MAXC),files:[],btns:[],ready:false};
+  $('#opts').hidden=true;$('#pick').hidden=false;$('#share').setAttribute('aria-labelledby','pkh');
+  $('#pknote').textContent=phoneShare?'All are ticked: tap a slide to leave it out. Then Share, pick Instagram and Feed: they open as one carousel post, in this order.'
+    :'All are ticked: tap a slide to leave it out. They save as a .zip, numbered in this order. Post them from your phone or at instagram.com.';
+  const g=$('#pkgrid');g.textContent='';
+  me.btns=D.map((c,i)=>{const b=document.createElement('button'),k=document.createElement('canvas'),n=document.createElement('span');
+    b.type='button';b.className='th';b.setAttribute('aria-label',`Slide ${i+1}: ${c.say}`);k.width=216;k.height=270;n.className='n';n.setAttribute('aria-hidden','true');b.append(k,n);
+    b.addEventListener('click',()=>{if(!me.sel[i]&&me.sel.filter(Boolean).length>=MAXC){toast(`Instagram takes up to ${MAXC} slides.`);return}me.sel[i]=!me.sel[i];pickN()});
+    g.append(b);return b});
+  pickN();me.btns[0].focus();
+  for(let i=0;i<D.length;i++){const s=slide(i);me.btns[i].firstChild.getContext('2d').drawImage(s,0,0,216,270);
+    me.files[i]=new File([await jpgOf(s)],`${base()}-slide-${pad(i+1)}.jpg`,{type:'image/jpeg'});if(me!==pk)return}
+  me.ready=true;pickN()}
+function closePick(){pk=null;$('#pick').hidden=true;$('#opts').hidden=false;$('#share').setAttribute('aria-labelledby','shh')}
+$('#car').addEventListener('click',()=>openPick());
+$('#pkback').addEventListener('click',()=>{closePick();$('#car').focus()});
+$('#pkall').addEventListener('click',()=>{const all=pk.sel.every(Boolean);pk.sel=pk.sel.map((_,i)=>!all&&i<MAXC);pickN()});
+$('#pkgo').addEventListener('click',async e=>{const btn=e.currentTarget,fs=pk.files.filter((f,i)=>pk.sel[i]);if(!fs.length)return;btn.disabled=true;count('saved-carousel');
+  try{if(phoneShare&&canShareAll(fs)){try{await navigator.share({files:fs});return}catch(err){if(err&&err.name==='AbortError')return}}
     const z=zip(await Promise.all(fs.map(async f=>({name:f.name,data:new Uint8Array(await f.arrayBuffer())}))));
-    if(await deliver(`${base()}-carousel.zip`,z,false))setTimeout(()=>toast(`${deck.length} slides saved. In Instagram or Facebook: new post, pick them in order.`,5000),900)}
+    if(await deliver(`${base()}-carousel.zip`,z,false))setTimeout(()=>toast(`${fs.length} ${pl(fs.length,'slide','slides')} saved. In Instagram or Facebook: new post, pick them in order.`,5000),900)}
   finally{btn.disabled=false}});
 
 /* link: the year's flights packed into the #hash; the last one is also remembered on this device */
