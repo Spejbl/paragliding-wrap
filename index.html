@@ -31,6 +31,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helv
 .in{max-width:760px;margin:0 auto}
 h1{font-size:clamp(40px,8vw,64px);line-height:1.02;font-weight:900;margin:0 0 12px;text-wrap:balance}
 .hero p{font-size:18px;max-width:34em;margin:0}
+.hero .ex{margin-top:14px;font-size:16px}.hero .ex a{color:#fff;font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px;display:inline-block;padding:10px 0}.hero .ex span{opacity:.8}
 .hero svg{display:block;width:100%;height:auto;margin-top:12px}
 main{padding:32px max(5vw,16px) 64px}
 .f{margin-bottom:22px}
@@ -117,6 +118,7 @@ code{overflow-wrap:anywhere;font-size:14px}
 <header class="hero"><div class="in">
   <h1>Season Wrap</h1>
   <p>Your year in the air as story cards, made from your own XContest flights: your records, your trips on a map, your top launches and what kind of pilot you are. Every pilot gets a different story.</p>
+  <p class="ex"><a id="ex" href="#wzCWIQ7Wm40m15Kk9BXlajG8BvY3yLC2aUeGo9heqTGm0SrcQfA0c6WfwLDJ9jadCABvYOap93HeUBIHb42orn749kVbjBPIZvyDEJPDZfFHyoZVdSDIhozbHFsnlhzqA8qs1GQF7VDiuyA3JMXAiItdHqEjFNp03e72yZz1rj8Q7Q1yJGJ5ztj80jr1H1l540rUPzBn2y1s6IRaYSytGgqN2uR9T5htmACgUiejhIV3DOlK9N3L0nL6a98ilk2KFubdh9gSJVX67gnjMgbDZeQaYTIWTyVclBxS1r4ZBkFQoIC1JAFsFVH8bN4pK651Qpyy9gYtUp27ghdiDECDqnscm2V5xRhJ9sE7CyECO3jmBN1e9maLoGnQx4Em5MxAgT83DyjKdE3LCQYBK4zxzJeFB9ADXOLFnHSXoDCYyNNaN4rZOXMB1iB4PYsAO4ezZ2Is8ppsH1upk7OhCHrQRUq3JRiEEy5kXDx1FEJGiaHw8XS8GZR95tXCSV3rzi8xeHljNEdlEbCozNkBRu7HX27KQfeCnGGDxkafI8Lw8cD1XTcyfg1X4aMoe24PuW3F0tGLLJTG5ra4pwA3bN8H094cSp8IANYDcBkFvBAIqQA7BQCM15FbIhoD4kVHcza1S2UMfiJL5l7oC77sT2XvE2yunV520dQA59CQlLeFl5dgq3b48F7ht5iIoHRK6w10KVrsL8Gye6IIDXoJeE16bGryPRCrp9BjP8NmT4qb6oARFN1EMDDNsF8RwpFukDwtOpep1cd9EkL0eyHuJ088ZFQCwC9L2H9SEFCR896ITJzh3k556WW4OBjpz5RJ4So6gQ27Edja9YCeGcG3t1k6DduP3jniwxu0Xku0BU7OEjNXnEipKrWAGQFoiWT6Trkck6CQzjZRcI7P3Y3VB4EbFMEASwUa603viUOcLCz5oeaJFFLgnBg6m02ohs7YVSYb9AYsMY9C470EzTH7SK5UQk4p4zopxEX2aLc5AkiPPdmF5fNpM4FPgyN7S2QM2julH5xTl3p8FxTHl8GfI5oOBFaf8kNmEACFrWz4tkI6xQ45jZvglGWAeC251uz3pa4DjRhQYv4vNlwkuEGmZdNkHOrx0ICBbpwQ6qHu51zJ95u8liDrF0NdYe0CMXuhMI4oDyKZuFx2k5Ok7OP9piQ8wuUNSt8Cb4lhWH7GMi50GpFE0af1yXZnLJ2DQJOxJAsKLj63CyFT4ef5UgwNI6AWcSlAr4oCnKwgBtYw2k2EJWyAif359Ph1wBqCEaB0GqPr1RdA3ki5Sg1j7Ax1y3chPKxm9W5Fypq8CDWNL2GBXGbhuFv4d0fk20IR1GAAiQjnYv0hz8HW3AS3EiEEERlsk9GCs0Amr3JLZQ9Yt4PdJqg67avGjquEbCA9AQ4riMkSZ4YzPIGBAtYJH1m9ZuQVq7CxyI0EY6pgWbtqAbFO47NJ6dwh4n3a2acq1BZUzAg30WcIJUL2wDF3Fv00000001">See an example</a> <span>(made-up flights)</span></p>
   <svg viewBox="0 0 760 230" aria-hidden="true">
     <path d="M12 214 C 80 206 118 168 166 172 C 224 177 214 118 172 124 C 128 130 146 196 214 178 C 300 154 330 132 392 140 C 452 148 446 88 404 94 C 362 100 376 160 442 146 C 520 130 560 160 636 164" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>
     <circle cx="12" cy="214" r="8" fill="#FFD23F"/>
@@ -1576,6 +1578,7 @@ async function openHash(h,view=true){let L=null;try{L=await unhash(h)}catch(e){L
   await fontsReady;stat=stats(L.name,L.Y,L.now);deck=deckFor(stat,{wing:L.wing});viewing=view;setPacked(L,false);openPlayer();return true}
 const fromUrl=()=>{const h=location.hash.slice(1);if(/^w[zp]/.test(h))openHash(h)};
 addEventListener('hashchange',fromUrl);fromUrl();
+$('#ex').addEventListener('click',e=>{e.preventDefault();openHash($('#ex').getAttribute('href').slice(1))});
 (()=>{let L=null;try{L=JSON.parse(localStorage.getItem('season-wrap-last')||'null')}catch(e){}
   if(!L||typeof L.h!=='string')return;$('#lastt').textContent=`Your last wrap-up: ${L.t}`;$('#last').hidden=false;
   $('#lastgo').addEventListener('click',()=>openHash(L.h,false));
