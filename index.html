@@ -169,7 +169,7 @@ code{overflow-wrap:anywhere;font-size:14px}
       <li>Add both files above, or drop them on the box.</li>
     </ol>
     <p>Once your wrap-up plays, tap <strong>Share</strong>: a one-minute <strong>video</strong> for a story or a reel, a <strong>carousel</strong> for a post, single cards, or a <strong>link</strong> that opens your story for whoever you send it to. Where your phone allows it, Share opens its share menu with Instagram, Facebook and WhatsApp; otherwise the files are saved and you post them from your gallery. The video has no music, so add a song in Instagram.</p>
-    <p class="small">Your flights stay in this browser: nothing is uploaded. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it.</p>
+    <p class="small">Your flights stay in this browser: nothing about them is uploaded. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it.</p>
     <p class="small by">Made by <a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a>: I fly paragliders and make reels about it.</p>
   </section>
 </div></main>
@@ -1374,6 +1374,13 @@ async function makeVideo(onp){
 const canShare=f=>{try{return !!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
 const vfile=()=>new File([vid.blob],vid.name,{type:vid.blob.type});
 const SITE='https://spejbl.github.io/paragliding-wrap/'; /* the public site: links and the share text point here */
+/* visit counter (GoatCounter: no cookies, nothing kept on the device), on the public site only. What goes out is the page
+   or an action name, the referring site and the screen size: never a pilot's name, flights or the #link. */
+const GC='paragliding-wrap',GC_HOST='spejbl.github.io';
+function count(ev){if(!GC||location.hostname!==GC_HOST)return;
+  let r='';try{r=document.referrer?new URL(document.referrer).origin:''}catch(e){}
+  const q=ev?{p:ev,e:'true'}:{p:'/paragliding-wrap/',t:'Paragliding Wrap',r,s:`${screen.width},${screen.height},${devicePixelRatio||1}`};
+  try{new Image().src=`https://${GC}.goatcounter.com/count?${new URLSearchParams({...q,rnd:Math.random().toString(36).slice(2)})}`}catch(e){}}
 const shareText=()=>`${stat.name}'s ${stat.year} in the air${SITE?` · make yours at ${SITE}`:''}`;
 let phoneShare=false,viewing=false,packed=null,linkH='';
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
@@ -1430,6 +1437,7 @@ $('#vid').addEventListener('click',async e=>{
   try{vid=await makeVideo(p=>{lb.textContent=`Making the video ${Math.round(p*100)}%`})}catch(err){vid=null}
   finally{btn.disabled=false;if(!was)resume()}
   if(!vid){lb.textContent='Video';toast("This browser can't make the video. Try Chrome or Safari.");return}
+  count('saved-video');
   if(canShare(vfile())){lb.textContent='Video ready: tap to share';toast('Video ready. Tap it and pick Instagram, Facebook or WhatsApp.',4000)}
   else{lb.textContent='Video ready: save it again';if(await deliver(vid.name,vid.blob,false,'video'))setTimeout(()=>toast(coarse()?'Saved. Post it from your gallery as a story or a reel.':'Saved. Send it to your phone to post it as a story.',4500),900)}
 });
@@ -1504,7 +1512,7 @@ $('#ph').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
   catch(err){toast("That photo didn't open. Try a JPG or PNG.")}finally{URL.revokeObjectURL(u)}});
 $('#f').addEventListener('submit',async e=>{e.preventDefault();refresh();const S=pick();if(!S)return;
   await fontsReady;const nm=$('#nm').value.trim()||'Pilot',now=new Date();stat=stats(nm,S,now);deck=deckFor(stat,{photo});
-  viewing=false;setPacked({name:nm,Y:S,now,wing:null},true);openPlayer()});
+  viewing=false;setPacked({name:nm,Y:S,now,wing:null},true);openPlayer();count('made-wrap')});
 
 /* share panel */
 function openShare(){if(!held){held=true;heldAt=performance.now()}
@@ -1525,7 +1533,7 @@ $('#share').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagatio
 const CH=1350,CY=300;
 function slide(i){const k=document.createElement('canvas');k.width=W;k.height=CH;const c=k.getContext('2d');c.translate(0,-CY);deck[i].draw(c,1,{final:true,carousel:true});return k}
 const jpgOf=k=>new Promise(r=>k.toBlob(r,'image/jpeg',.92));
-$('#car').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;
+$('#car').addEventListener('click',async e=>{const btn=e.currentTarget;btn.disabled=true;count('saved-carousel');
   try{const fs=[];for(let i=0;i<deck.length;i++){const b=await jpgOf(slide(i));fs.push(new File([b],`${base()}-slide-${pad(i+1)}.jpg`,{type:'image/jpeg'}))}
     if(phoneShare&&canShareAll(fs)){try{await navigator.share({files:fs,text:shareText()});return}catch(err){if(err&&err.name==='AbortError')return}}
     const z=zip(await Promise.all(fs.map(async f=>({name:f.name,data:new Uint8Array(await f.arrayBuffer())}))));
@@ -1550,9 +1558,9 @@ $('#link').addEventListener('click',async()=>{
 async function openHash(h,view=true){let L=null;try{L=await unhash(h)}catch(e){L=null}
   if(!L){toast("That link didn't open. It may have been cut short: ask for it again.",5000);return false}
   await fontsReady;stat=stats(L.name,L.Y,L.now);deck=deckFor(stat,{wing:L.wing});viewing=view;setPacked(L,false);openPlayer();return true}
-const fromUrl=()=>{const h=location.hash.slice(1);if(/^w[zp]/.test(h))openHash(h)};
-addEventListener('hashchange',fromUrl);fromUrl();
-$('#ex').addEventListener('click',e=>{e.preventDefault();openHash($('#ex').getAttribute('href').slice(1))});
+const fromUrl=()=>{const h=location.hash.slice(1);if(/^w[zp]/.test(h))openHash(h).then(ok=>ok&&count('opened-link'))};
+count();addEventListener('hashchange',fromUrl);fromUrl();
+$('#ex').addEventListener('click',e=>{e.preventDefault();openHash($('#ex').getAttribute('href').slice(1)).then(ok=>ok&&count('opened-example'))});
 (()=>{let L=null;try{L=JSON.parse(localStorage.getItem('season-wrap-last')||'null')}catch(e){}
   if(!L||typeof L.h!=='string')return;$('#lastt').textContent=`Your last wrap-up: ${L.t}`;$('#last').hidden=false;
   $('#lastgo').addEventListener('click',()=>openHash(L.h,false));
