@@ -219,10 +219,11 @@ const MONL=['January','February','March','April','May','June','July','August','S
 const pad=n=>String(n).padStart(2,'0');
 const fk=(x,d)=>x.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fi=x=>Math.round(x).toLocaleString('en-GB');
-const kmTot=x=>x>=100?fk(Math.round(x),0):fk(x,1);
+const kmTot=x=>x>=100?fk(Math.round(x),0):x===0?'0':fk(x,1);
 const pl=(n,a,b)=>n===1?a:b;
+const upT=sec=>sec>=3600?[String(Math.round(sec/3600)),pl(Math.round(sec/3600),'hour up','hours up')]:[String(Math.max(1,Math.round(sec/60))),'min up'];
 const region=(()=>{try{const d=new Intl.DisplayNames(['en'],{type:'region'});return c=>{try{return d.of(c)||c}catch(e){return c}}}catch(e){return c=>c}})();
-function dur(sec){const m=Math.round(sec/60),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`}
+function dur(sec){const m=Math.round(sec/60),h=Math.floor(m/60);return h?(m%60?`${h} h ${m%60} min`:`${h} h`):`${m} min`}
 function num(s){return parseFloat(String(s).replace(/\s/g,'').replace(',','.'))}
 const fkey=f=>[f.y,f.mo,f.d,f.hh,f.mi].join('|');
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -549,15 +550,28 @@ function motif(c,kind,p,seed){
 /* drawing helpers */
 function T(c,s,x,y,sz,wt,col,o={}){
   const max=o.max||W-2*MX;let z=sz;c.font=F(z,wt);
-  while(z>16&&c.measureText(s).width>max){z-=Math.max(2,z*.04);c.font=F(z,wt)}
+  while(z>(o.min||16)&&c.measureText(s).width>max){z-=Math.max(2,z*.04);c.font=F(z,wt)}
+  if(c.measureText(s).width>max){const a=[...s];while(a.length>1&&c.measureText(a.join('').trimEnd()+'…').width>max)a.pop();s=a.join('').trimEnd()+'…'}
   c.save();c.globalAlpha*=o.a??1;c.fillStyle=col;c.textAlign=o.al||'left';c.textBaseline='alphabetic';c.fillText(s,x,y);c.restore();return z;
 }
+/* the words of a line; one too wide for a line is cut after its hyphens or slashes, then between letters */
+function words(c,s,max){const out=[];for(const w of String(s).split(' ')){if(c.measureText(w).width<=max){out.push(w);continue}
+  let cur='';for(const q of w.replace(/([-\/])/g,'$1\u0001').split('\u0001')){if(c.measureText(cur+q).width<=max){cur+=q;continue}
+    if(cur){out.push(cur);cur=''}if(c.measureText(q).width<=max){cur=q;continue}
+    for(const ch of q){if(cur&&c.measureText(cur+ch).width>max){out.push(cur);cur=ch}else cur+=ch}}
+  if(cur)out.push(cur)}return out}
 function WR(c,s,x,y,sz,wt,col,o={}){
   const max=o.max||W-2*MX,lh=o.lh||1.25;c.save();c.globalAlpha*=o.a??1;c.font=F(sz,wt);c.fillStyle=col;c.textAlign='left';
-  let line='';for(const w of s.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>max&&line){c.fillText(line,x,y);y+=sz*lh;line=w}else line=t}
+  let line='';for(const w of words(c,s,max)){const t=line?line+' '+w:w;if(c.measureText(t).width>max&&line){c.fillText(line,x,y);y+=sz*lh;line=w}else line=t}
   if(line){c.fillText(line,x,y);y+=sz*lh}c.restore();return y;
 }
-function wrapH(c,s,sz,wt,max,lh=1.25){c.font=F(sz,wt);let n=1,line='';for(const w of s.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>max&&line){n++;line=w}else line=t}return n*sz*lh}
+function wrapH(c,s,sz,wt,max,lh=1.25){c.font=F(sz,wt);let n=1,line='';for(const w of words(c,s,max)){const t=line?line+' '+w:w;if(c.measureText(t).width>max&&line){n++;line=w}else line=t}return n*sz*lh}
+function block(c,L,x,y,yMax,o={}){const max=o.max||W-2*MX;let A=L.filter(Boolean),k=1;
+  const hOf=(l,k)=>l.one?l.z*k*(l.lh||1.25):wrapH(c,l.s,l.z*k,l.w,max,l.lh||1.25);
+  const end=k=>{let yy=y;A.forEach(l=>{yy+=(l.gap||0)*k+hOf(l,k)});const l=A[A.length-1],z=l.z*k;return yy-z*(l.lh||1.25)+z*.3};
+  for(;;){k=1;while(k>.72&&end(k)>yMax)k-=.04;const i=A.map(l=>!!l.opt).lastIndexOf(true);if(end(k)<=yMax||i<0||A.length<2)break;A.splice(i,1)}
+  for(const l of A){y+=(l.gap||0)*k;if(l.one){T(c,l.s,x,y,l.z*k,l.w,l.col,{max,a:l.a,min:l.z*k*.7});y+=l.z*k*(l.lh||1.25)}else y=WR(c,l.s,x,y,l.z*k,l.w,l.col,{max,a:l.a,lh:l.lh})}
+  return y}
 function BIG(c,v,u,x,y,sz,col,ucol,a=1){
   let z=sz;const fits=()=>{c.font=F(z,900);const a1=c.measureText(v).width;c.font=F(z*.36,800);return a1+z*.08+c.measureText(u).width<=W-2*MX};
   while(z>40&&!fits())z-=8;
@@ -762,7 +776,7 @@ function deckFor(s,opt={}){
         s.busy.length>=2&&!has('lap')&&[`Most in one day: ${s.busy.length}, at ${s.busy[0].site} on ${dS(s.busy[0])}.`,'ink'],
         s.streak>=2&&!has('streak')&&[`Longest streak: ${s.streak} days in a row.`,'ink']],
       art:(c,t,q,b)=>grid(c,s.n,b.x,b.y,b.w,b.h,seg(t,.15,1),wc(q,q.acc)),lays:['stackB','giant','side','block'],
-      say:`You launched ${s.n} times on ${s.days} flying days.`});
+      say:`You launched ${s.n} ${pl(s.n,'time','times')} on ${s.days} flying ${pl(s.days,'day','days')}.`});
   }
 
   if(s.sec){
@@ -778,9 +792,9 @@ function deckFor(s,opt={}){
         c.strokeStyle=q.acc;const full=Math.min(3,Math.floor(g));
         for(let i=0;i<full;i++){c.globalAlpha=1-i*.25;c.beginPath();c.arc(cx,cy,R-i*st,0,7);c.stroke()}
         if(full<3&&g>full){c.globalAlpha=1-full*.25;c.beginPath();c.arc(cx,cy,R-full*st,-Math.PI/2,-Math.PI/2+(g-full)*Math.PI*2);c.stroke()}
-        c.restore();const z=R/210;if(R<100)return;
-        if(d>=1){T(c,fk(g,1),cx,cy+24*z,110*z,900,q.ink,{al:'center'});T(c,pl(Math.round(d*10)/10,'day','days'),cx,cy+80*z,40*z,700,q.sub,{al:'center'})}
-        else{T(c,Math.round(g*100)+'%',cx,cy+28*z,110*z,900,q.ink,{al:'center'});T(c,'of a day',cx,cy+84*z,40*z,700,q.sub,{al:'center'})}},
+        c.restore();const z=R/210,hole=2*(R-(Math.max(1,Math.min(3,Math.ceil(d)))-1)*st-R*.095)-24;if(R<100)return;
+        if(d>=1){T(c,fk(g,d>=100?0:1),cx,cy+24*z,110*z,900,q.ink,{al:'center',max:hole});T(c,pl(Math.round(d*10)/10,'day','days'),cx,cy+80*z,40*z,700,q.sub,{al:'center'})}
+        else{T(c,d<.01?'<1%':Math.round(g*100)+'%',cx,cy+28*z,110*z,900,q.ink,{al:'center'});T(c,'of a day',cx,cy+84*z,40*z,700,q.sub,{al:'center'})}},
       lays:['stackA','block','side'],say:`You spent ${dur(s.sec)} in the air.${AL&&s.n>1?` Longest flight: ${dur(AL.air)}.`:''}`});
   }
 
@@ -825,7 +839,7 @@ function deckFor(s,opt={}){
   {
     const mx=Math.max(...s.months),pk=s.months.indexOf(mx),zero=s.months.filter((v,i)=>!v&&s.past[i]).length;
     const zl=zero?pick('zero',[`${zero} ${pl(zero,'month','months')} on the ground.`,`${zero} ${pl(zero,'month','months')} of checking the forecast.`])
-      :pick('zero',['Not one month on the ground.','You flew in every single month.']);
+      :s.months.every(v=>v)?pick('zero',['Not one month on the ground.','You flew in every single month.']):pick('zero',['Not one month on the ground so far.','No month on the ground yet.']);
     card('months',(c,t,p,st,C)=>{
       if(C.var==='ring'){
         WR(c,'Your year, around the clock',MX,400,80,900,p.ink,{lh:1.05});
@@ -849,7 +863,7 @@ function deckFor(s,opt={}){
       c.fillStyle=p.ink;c.fillRect(MX,base,W-2*MX,3);
       T(c,`Peak: ${MONL[pk]}, ${mx} ${pl(mx,'flight','flights')}.`,MX,1400,56,800,p.ink,{a:seg(t,.5,.9)});
       T(c,zl,MX,1480,48,600,p.sub,{a:seg(t,.55,.95)});
-    },`Your busiest month had ${mx} flights.`,{vars:['bars','ring']});
+    },`Your busiest month had ${mx} ${pl(mx,'flight','flights')}.`,{vars:['bars','ring']});
   }
 
   card('launches',(c,t,p,st,C)=>{
@@ -860,7 +874,7 @@ function deckFor(s,opt={}){
       order.forEach((r,j)=>{const S=top[r];if(!S)return;const x=x0+j*(bw+gap),h=(170+350*S.c/mxc)*seg(t,.1+j*.08,.6+j*.08),a=seg(t,.35+j*.08,.7+j*.08);
         c.fillStyle=r===0?p.acc:p.ink;c.fillRect(x,base-h,bw,h);
         T(c,String(r+1),x+bw/2,base-h+110,110,900,r===0?tq(p):p.bg,{al:'center',a});
-        T(c,S.site,x+bw/2,base-h-62,46,800,p.ink,{al:'center',max:bw+gap-6,a});
+        T(c,S.site,x+bw/2,base-h-62,46,800,p.ink,{al:'center',max:bw+gap-6,a,min:32});
         T(c,`${S.c} ${pl(S.c,'flight','flights')}`,x+bw/2,base-h-20,34,600,p.sub,{al:'center',max:bw,a})});
       c.fillStyle=p.ink;c.fillRect(MX,base,W-2*MX,3);
       const rest=s.sites.slice(3,6).map(x=>`${x.site} ${x.c}`).join(' · ');
@@ -871,12 +885,12 @@ function deckFor(s,opt={}){
     T(c,rows.length>1?'Your top launches':'Your launch',MX,400,84,900,p.ink);
     rows.forEach((r,i)=>{const y=540+i*180,a=seg(t,.08+i*.1,.45+i*.1);
       T(c,String(i+1),MX,y+105,120,900,p.acc,{a});
-      T(c,r.site,MX+150,y+72,76,800,p.ink,{a,max:W-2*MX-150});
-      T(c,`${r.c} ${pl(r.c,'flight','flights')}${r.cc?' · '+region(r.cc):''}`,MX+150,y+128,40,600,p.sub,{a});});
+      T(c,r.site,MX+150,y+72,76,800,p.ink,{a,max:W-2*MX-150,min:46});
+      T(c,`${r.c} ${pl(r.c,'flight','flights')}${r.cc?' · '+region(r.cc):''}`,MX+150,y+128,40,600,p.sub,{a,max:W-2*MX-150,min:30});});
     const y=540+rows.length*180+60,a=seg(t,.6,.95);
     let y2=WR(c,s.sites.length===1?pick('one',['One hill. Total loyalty.','One launch, all year.']):`${s.sites.length} different launches this year.`,MX,y,48,700,p.ink,{a});
     if(s.countries.length===1)WR(c,`All of them in ${s.countries[0].name}.`,MX,y2,48,600,p.sub,{a});
-  },`Your top launch: ${s.sites[0].site}, ${s.sites[0].c} flights.`,{vars:s.sites.length>=3?['list','podium']:['list']});
+  },`Your top launch: ${s.sites[0].site}, ${s.sites[0].c} ${pl(s.sites[0].c,'flight','flights')}.`,{vars:s.sites.length>=3?['list','podium']:['list']});
 
   if(s.countries.length>=2)stat('countries',{kick:'You flew in',big:k=>String(Math.max(1,Math.round(s.countries.length*k))),unit:'',after:'countries.',lines:[],
     art:(c,t,q,b)=>{const rows=s.countries.slice(0,6),mx=rows[0].c,n=rows.length+(s.countries.length>6?1:0),rh=Math.min(90,b.h/n),fz=Math.min(48,rh*.53);
@@ -887,20 +901,20 @@ function deckFor(s,opt={}){
     lays:['stackB','side','block'],say:`You flew in ${s.countries.length} countries.`});
 
   if(s.trips[0]){
-    const Tr=s.trips[0],names=Tr.ccs.map(x=>x.name),title=names.length>1?names.slice(0,-1).join(', ')+' & '+names[names.length-1]:names[0];
-    const codes=Tr.ccs.map(x=>x.cc).join(' · '),dates=`${dS(Tr.first)} – ${dS(Tr.last)}`.toUpperCase();
+    const Tr=s.trips[0],names=Tr.ccs.map(x=>x.name),title=names.length>3?`${names[0]}, ${names[1]} & ${names.length-2} more`:names.length>1?names.slice(0,-1).join(', ')+' & '+names[names.length-1]:names[0];
+    const codes=Tr.ccs.length>3?Tr.ccs.slice(0,2).map(x=>x.cc).join(' · ')+` +${Tr.ccs.length-2}`:Tr.ccs.map(x=>x.cc).join(' · '),dates=`${dS(Tr.first)} – ${dS(Tr.last)}`.toUpperCase();
     card('trip',(c,t,p)=>{
       T(c,pick('tripT',['Your big trip','Passport, wing, go.','The trip']),MX,400,64,700,p.ink);
       const a=seg(t,0,.5);c.save();c.translate(540,730);c.rotate(-.12);c.scale(1.25-.25*a,1.25-.25*a);c.globalAlpha=a;c.strokeStyle=p.acc;c.fillStyle=p.acc;
       c.lineWidth=10;c.beginPath();c.arc(0,0,230,0,7);c.stroke();c.lineWidth=4;c.beginPath();c.arc(0,0,198,0,7);c.stroke();
       c.textAlign='center';let z=140;c.font=F(z,900);while(z>50&&c.measureText(codes).width>330){z-=6;c.font=F(z,900)}c.fillText(codes,0,z*.36);
       c.font=F(38,800);c.fillText(dates,0,118);c.font=F(34,800);c.fillText(String(Tr.first.y),0,-112);c.restore();
-      let y=WR(c,title,MX,1090,title.length>16?90:120,900,p.ink,{lh:1,a:seg(t,.2,.6)});
-      y=WR(c,`${Tr.days} days, ${Tr.n} flights, ${kmTot(Tr.km)} km${Tr.air?`, ${dur(Tr.air)} up`:''}.`,MX,y+20,46,700,p.ink,{a:seg(t,.35,.75)});
-      T(c,Tr.sites.slice(0,4).map(x=>`${x.site} ${x.c}`).join(' · '),MX,y+10,40,600,p.sub,{a:seg(t,.45,.85)});
-      T(c,`Best: ${fk(Tr.best.km,1)} km from ${Tr.best.site}, ${dS(Tr.best)}.`,MX,y+70,40,600,p.sub,{a:seg(t,.5,.9)});
-      if(s.trips.length>1&&y+130<1570)T(c,`Plus ${s.trips.length-1} more ${pl(s.trips.length-1,'trip','trips')} abroad.`,MX,y+130,40,700,p.line,{a:seg(t,.55,.95)});
-    },`Your trip: ${title}, ${Tr.n} flights in ${Tr.days} days.`);
+      block(c,[{s:title,z:title.length>16?90:120,w:900,col:p.ink,lh:1,a:seg(t,.2,.6)},
+        {s:`${Tr.days} ${pl(Tr.days,'day','days')}, ${Tr.n} flights, ${kmTot(Tr.km)} km${Tr.air?`, ${dur(Tr.air)} up`:''}.`,z:46,w:700,col:p.ink,gap:20,a:seg(t,.35,.75)},
+        {s:Tr.sites.slice(0,4).map(x=>`${x.site} ${x.c}`).join(' · '),z:40,w:600,col:p.sub,gap:10,one:true,a:seg(t,.45,.85)},
+        {s:`Best: ${fk(Tr.best.km,1)} km from ${Tr.best.site}, ${dS(Tr.best)}.`,z:40,w:600,col:p.sub,gap:10,a:seg(t,.5,.9)},
+        s.trips.length>1&&{s:`Plus ${s.trips.length-1} more ${pl(s.trips.length-1,'trip','trips')} abroad.`,z:40,w:700,col:p.line,gap:10,a:seg(t,.55,.95),opt:true}],MX,1090,1570);
+    },`Your trip: ${title}, ${Tr.n} flights in ${Tr.days} ${pl(Tr.days,'day','days')}.`);
   }
 
   if(s.hang){
@@ -924,7 +938,7 @@ function deckFor(s,opt={}){
         c.fillStyle=al(q.ink,.22);c.fillRect(x0,yb-2,x1-x0,4);c.fillStyle=q.ink;for(const d of s.dayList)c.fillRect(X(d)-2,yb-hh/2,4,hh);
         const ga=X(dayNo(G.from)+1),gb=X(dayNo(G.to));c.fillStyle=q.acc;c.fillRect(ga,yb-14,Math.max(0,gb-ga)*seg(t,.2,.8),28);
         if(b.h>=130)for(let i=0;i<12;i++)T(c,MON[i][0],X(Date.UTC(s.year,i,15)/864e5),yb+hh/2+44,28,700,q.sub,{al:'center'})},
-      lays:['stackB','giant','side'],say:`${G.days} days on the ground, from ${dS(G.from)} to ${dS(G.to)}.`});
+      lays:['stackB','giant','side'],say:`${G.days} ${pl(G.days,'day','days')} on the ground, from ${dS(G.from)} to ${dS(G.to)}.`});
   }
 
   if(s.busy.length>=2){
@@ -983,20 +997,20 @@ function deckFor(s,opt={}){
       if(G.length===1){
         T(c,'Your wing',MX,400,84,900,p.ink);
         const a=seg(t,0,.5);c.save();c.globalAlpha*=a;wing(c,540,700-40*(1-a),620,W2,{cells:al(p.bg,.35),lines:p.ink});c.restore();
-        let y=WR(c,g0.name,MX,1100,110,900,p.ink,{lh:1.02});
-        y=WR(c,`All ${g0.c} ${pl(g0.c,'flight','flights')}${g0.sec?`, ${dur(g0.sec)} in the air`:''}.`,MX,y+10,52,600,p.ink,{a:seg(t,.35,.75)});
-        WR(c,pick('onewing',['One wing, one year, no regrets.','Loyal to one wing.']),MX,y+20,52,800,p.line,{a:seg(t,.5,.9)});
+        block(c,[{s:g0.name,z:110,w:900,col:p.ink,lh:1.02},
+          {s:`${g0.c===1?'One flight':`All ${g0.c} flights`}${g0.sec?`, ${dur(g0.sec)} in the air`:''}.`,z:52,w:600,col:p.ink,gap:10,a:seg(t,.35,.75)},
+          {s:pick('onewing',['One wing, one year, no regrets.','Loyal to one wing.']),z:52,w:800,col:p.line,gap:20,a:seg(t,.5,.9),opt:true}],MX,1100,1570);
         return;
       }
       T(c,SW?pick('newT',['New wing','The changeover']):'Your wings',MX,400,84,900,p.ink);
       G.forEach((g,i)=>{const y=520+i*230,a=seg(t,.08+i*.1,.45+i*.1);
         c.save();c.globalAlpha*=a;wing(c,MX+70,y+70,140,i===0?W2:p.acc,{lines:i===0?W2:p.acc});c.restore();
-        T(c,g.name,MX+180,y+60,64,800,p.ink,{a,max:W-2*MX-180});
+        T(c,g.name,MX+180,y+60,64,800,p.ink,{a,max:W-2*MX-180,min:40});
         T(c,`${g.c} ${pl(g.c,'flight','flights')}${g.sec?` · ${dur(g.sec)}`:''}${when(g)}`,MX+180,y+116,38,600,p.sub,{a,max:W-2*MX-180});
         c.fillStyle=al(p.ink,.15);c.fillRect(MX+180,y+140,W-2*MX-180,12);
         c.fillStyle=p.acc;c.fillRect(MX+180,y+140,(W-2*MX-180)*g.c/s.n*seg(t,.2+i*.1,.7+i*.1),12);});
-      WR(c,foot,MX,520+G.length*230+50,48,700,p.line,{a:seg(t,.6,.95)});
-    },G.length===1?`Your wing: ${g0.name}, all ${g0.c} flights.`:`Your wings: ${G.map(g=>`${g.name}, ${g.c} flights`).join('; ')}.`);
+      block(c,[{s:foot,z:48,w:700,col:p.line,a:seg(t,.6,.95)}],MX,520+G.length*230+50,1570);
+    },G.length===1?`Your wing: ${g0.name}, ${g0.c===1?'one flight':`all ${g0.c} flights`}.`:`Your wings: ${G.map(g=>`${g.name}, ${g.c} ${pl(g.c,'flight','flights')}`).join('; ')}.`);
   }
 
   if(s.n>=3){
@@ -1037,19 +1051,20 @@ function deckFor(s,opt={}){
     const titles=CH.map(x=>{if(x.kind==='ground')return pick('gT',['Grounded','On the ground','The long wait']);
       if(x.kind==='trip'){const nm=x.ccs.map(y=>y.name);return nm.length>2?`${nm[0]}, ${nm[1]} & more`:nm.join(' & ')}
       let tt=`${SEAS[x.mo-1]} at ${x.sites[0].site}`;if(used.has(tt))tt+=', again';used.add(tt);return tt});
+    const info=CH.map(x=>x.kind==='ground'?`${x.days} days without a flight`:`${x.n} ${pl(x.n,'flight','flights')} · ${kmTot(x.km)} km${x.best.km>=10?` · best ${fk(x.best.km,1)} km`:''}`);
     card('chapters',(c,t,p)=>{
       let y=WR(c,`Your year in ${CH.length} chapters`,MX,400,80,900,p.ink,{lh:1.05})+40;
-      const top=y-10;c.fillStyle=al(p.ink,.25);
-      const bot=Math.min(1560,y+CH.length*235-120);c.fillRect(MX+14,top,4,(bot-top)*seg(t,.05,.8));
-      CH.forEach((x,i)=>{const a=seg(t,.12+i*.12,.45+i*.12),hot=x===best;
+      const top=y-10,x0=MX+70,mw=W-MX-x0,bp=pick('bestP',['The best part of the year.','This is where it happened.']);
+      const lay=k=>{const ys=[];let yy=y;CH.forEach((x,i)=>{ys.push(yy);yy+=38*k+wrapH(c,titles[i],60*k,900,mw,1.05)+wrapH(c,info[i],42*k,600,mw)+(x===best?wrapH(c,bp,42*k,700,mw):0)+58*k});return {ys,end:yy-58*k-42*k}};
+      let k=1;while(k>.7&&lay(k).end>1572)k-=.03;const ys=lay(k).ys;
+      c.fillStyle=al(p.ink,.25);const bot=ys[ys.length-1]-12;c.fillRect(MX+14,top,4,(bot-top)*seg(t,.05,.8));
+      CH.forEach((x,i)=>{const a=seg(t,.12+i*.12,.45+i*.12),hot=x===best;y=ys[i];
         c.save();c.globalAlpha*=a;c.fillStyle=x.kind==='ground'?p.bg:hot?p.acc:p.ink;c.strokeStyle=p.ink;c.lineWidth=4;c.beginPath();c.arc(MX+16,y-12,hot?20:15,0,7);c.fill();c.stroke();c.restore();
-        const x0=MX+70,mw=W-MX-x0,rg=x.kind==='ground'?`${dS(x.from)} – ${dS(x.to)}`:x.first===x.last?dS(x.first):`${dS(x.first)} – ${dS(x.last)}`;
-        T(c,`${i+1} · ${rg}`,x0,y-26,34,700,p.sub,{a,max:mw});
-        y=WR(c,titles[i],x0,y+38,60,900,x.kind==='ground'?p.sub:p.ink,{a,max:mw,lh:1.05});
-        const info=x.kind==='ground'?`${x.days} days without a flight`:`${x.n} ${pl(x.n,'flight','flights')} · ${kmTot(x.km)} km${x.best.km>=10?` · best ${fk(x.best.km,1)} km`:''}`;
-        y=WR(c,info,x0,y,42,600,p.ink,{a,max:mw});
-        if(hot)y=WR(c,pick('bestP',['The best part of the year.','This is where it happened.']),x0,y,42,700,p.line,{a,max:mw});
-        y+=58});
+        const rg=x.kind==='ground'?`${dS(x.from)} – ${dS(x.to)}`:x.first===x.last?dS(x.first):`${dS(x.first)} – ${dS(x.last)}`;
+        T(c,`${i+1} · ${rg}`,x0,y-26*k,34*k,700,p.sub,{a,max:mw});
+        y=WR(c,titles[i],x0,y+38*k,60*k,900,x.kind==='ground'?p.sub:p.ink,{a,max:mw,lh:1.05});
+        y=WR(c,info[i],x0,y,42*k,600,p.ink,{a,max:mw});
+        if(hot)WR(c,bp,x0,y,42*k,700,p.line,{a,max:mw})});
     },`Your year in ${CH.length} chapters: ${titles.join(', ')}.`);
   }
 
@@ -1080,10 +1095,10 @@ function deckFor(s,opt={}){
               boxes.push(bx2);c.save();c.globalAlpha*=seg(t,.55,.9);c.lineJoin='round';c.lineWidth=9;c.strokeStyle=p.bg;c.strokeText(q.site,lx,ly);c.fillStyle=p.ink;c.fillText(q.site,lx,ly);c.restore();break}}
         }
         c.restore();
-        let y=WR(c,pins?`${s.sites.length} ${pl(s.sites.length,'launch','launches')} in ${s.countries.length} ${pl(s.countries.length,'country','countries')}.`:`${s.countries.length} countries: ${s.countries.map(x=>x.name).join(', ')}.`,MX,1310,48,700,p.ink,{a:seg(t,.45,.85)});
-        if(farL)y=WR(c,farL,MX,y,46,700,p.line,{a:seg(t,.5,.9)});
-        if(joke)WR(c,joke,MX,y,46,600,p.sub,{a:seg(t,.55,.95)});
-      },pins?`Your year on the map: ${s.sites.length} launches in ${s.countries.length} countries.${farL?' '+farL:''}`:`You flew in ${s.countries.map(x=>x.name).join(', ')}.`);
+        const cn=s.countries.map(x=>x.name),cl=cn.length>6?cn.slice(0,5).join(', ')+` and ${cn.length-5} more`:cn.join(', ');
+        block(c,[{s:pins?`${s.sites.length} ${pl(s.sites.length,'launch','launches')} in ${s.countries.length} ${pl(s.countries.length,'country','countries')}.`:`${s.countries.length} countries: ${cl}.`,z:48,w:700,col:p.ink,a:seg(t,.45,.85)},
+          farL&&{s:farL,z:46,w:700,col:p.line,a:seg(t,.5,.9)},joke&&{s:joke,z:46,w:600,col:p.sub,a:seg(t,.55,.95),opt:true}],MX,1310,1570);
+      },pins?`Your year on the map: ${s.sites.length} ${pl(s.sites.length,'launch','launches')} in ${s.countries.length} ${pl(s.countries.length,'country','countries')}.${farL?' '+farL:''}`:`You flew in ${s.countries.map(x=>x.name).join(', ')}.`);
     }
   }
 
@@ -1122,7 +1137,7 @@ function deckFor(s,opt={}){
       T(c,dS(Z),MX-6,1230,200,900,p.acc,{a:seg(t,.35,.7)});
       T(c,`${place(Z)}, ${hm(Z)}`,MX,1310,46,600,p.ink,{a:seg(t,.4,.75)});
       let y=WR(c,doy>=45?`${doy} days into the year before you got off the ground.`:pick('early',['Up and flying before the new year had settled in.','No slow start for you.']),MX,1420,48,700,p.line,{a:seg(t,.5,.9)});
-      WR(c,`${span} days from first to ${s.ongoing?'latest':'last'}.`,MX,y,46,600,p.sub,{a:seg(t,.55,.95)});
+      WR(c,span?`${span} ${pl(span,'day','days')} from first to ${s.ongoing?'latest':'last'}.`:'All on the same day.',MX,y,46,600,p.sub,{a:seg(t,.55,.95)});
     },`First flight ${dS(A)} at ${A.site}, ${s.ongoing?'latest':'last'} ${dS(Z)} at ${Z.site}.`);
   }
 
@@ -1138,7 +1153,7 @@ function deckFor(s,opt={}){
       c.fillStyle=al(on,.25);c.fillRect(x+50,y+275,w-100,3);
       T(c,'TYPE',x+50,y+340,30,800,al(on,.7));
       WR(c,P.k,x+50,y+430,88,900,on,{max:w-100,lh:1});
-      T(c,`${s.n} ${pl(s.n,'flight','flights')} · ${kmTot(s.km)} km${s.sec?` · ${Math.round(s.sec/3600)} h`:''}`,x+50,y+h-50,36,700,al(on,.8),{max:w-100});
+      T(c,`${s.n} ${pl(s.n,'flight','flights')} · ${kmTot(s.km)} km${s.sec?` · ${s.sec>=3600?Math.round(s.sec/3600)+' h':Math.max(1,Math.round(s.sec/60))+' min'}`:''}`,x+50,y+h-50,36,700,al(on,.8),{max:w-100});
       c.restore();
       let yy=WR(c,P.d,MX,1200,52,700,p.ink,{a:seg(t,.35,.75),lh:1.15})+16;
       for(const r of P.r){if(yy>1560)break;yy=WR(c,r,MX,yy,44,600,p.sub,{a:seg(t,.5,.9)})}
@@ -1161,23 +1176,23 @@ function deckFor(s,opt={}){
       T(c,`${s.year}${s.ongoing?' so far':''}`,MX,520,64,700,p.line,{max:mw});
       let y;
       if(C.var==='tiles'){
-        const tiles=[[String(s.n),pl(s.n,'flight','flights')],s.sec?[String(Math.round(s.sec/3600)),pl(Math.round(s.sec/3600),'hour up','hours up')]:[String(s.days),pl(s.days,'flying day','flying days')],
+        const tiles=[[String(s.n),pl(s.n,'flight','flights')],s.sec?upT(s.sec):[String(s.days),pl(s.days,'flying day','flying days')],
           [kmTot(s.km),'km'],[String(s.sites.length),pl(s.sites.length,'launch','launches')]],tw=(W-2*MX-24)/2,th=290;
         tiles.forEach(([v,u],i)=>{const x=MX+(i%2)*(tw+24),yy=620+Math.floor(i/2)*(th+24),a=seg(t,.1+i*.08,.45+i*.08),hot=i===0;
           c.save();c.globalAlpha*=a;rr(c,x,yy,tw,th,30);c.fillStyle=hot?p.acc:al(p.ink,.1);c.fill();c.restore();
           const col=hot?tq(p):p.ink;T(c,v,x+36,yy+170,fitBig(c,v,'',150,tw-72),900,col,{a});T(c,u,x+36,yy+240,40,700,hot?col:p.sub,{a})});
-        y=WR(c,`Top launch: ${s.sites[0].site}`,MX,1340,48,700,p.ink,{a:seg(t,.5,.85)});
+        T(c,`Top launch: ${s.sites[0].site}`,MX,1340,48,700,p.ink,{a:seg(t,.5,.85),min:36});y=1400;
       }else{
         const rows=[[String(s.n),pl(s.n,'flight','flights')]];
-        if(s.sec)rows.push([String(Math.round(s.sec/3600)),pl(Math.round(s.sec/3600),'hour up','hours up')]);
+        if(s.sec)rows.push(upT(s.sec));
         rows.push([kmTot(s.km),'km']);
         rows.forEach(([v,u],i)=>BIG(c,v,u,MX-8,740+i*210,200,p.ink,p.sub,seg(t,.1+i*.12,.5+i*.12)));
-        y=WR(c,`Top launch: ${s.sites[0].site}`,MX,740+rows.length*210-80,48,700,p.ink,{a:seg(t,.5,.85)});
+        y=740+rows.length*210-80;T(c,`Top launch: ${s.sites[0].site}`,MX,y,48,700,p.ink,{a:seg(t,.5,.85),min:36});y+=60;
         if(s.countries.length)WR(c,`${s.countries.length} ${pl(s.countries.length,'country','countries')}`,MX,y,48,600,p.sub,{a:seg(t,.55,.9)});
       }
       c.font=F(72,900);WR(c,bye,MX,c.measureText(bye).width>W-2*MX?1420:1490,72,900,p.line,{a:seg(t,.6,1),lh:1.05});
       T(c,'Paragliding Wrap by @krystof.viktora',MX,FOOT,30,700,p.sub);
-    },`${s.name}, ${s.year}: ${s.n} flights, ${kmTot(s.km)} km.`,{foot:false,vars:['list','tiles']});
+    },`${s.name}, ${s.year}: ${s.n} ${pl(s.n,'flight','flights')}, ${kmTot(s.km)} km.`,{foot:false,vars:['list','tiles']});
   }
 
   /* order, layouts, entrances, colours */
