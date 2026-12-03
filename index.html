@@ -105,8 +105,6 @@ code{overflow-wrap:anywhere;font-size:14px}
 #last button.x2{background:transparent;color:#14161C}
 @media(min-width:700px){#share{align-items:center}}
 .opt{font-weight:600;color:var(--soft)}
-.dot{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(128,128,128,.45);flex:none}
-.chips input[type=color]{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}
 .phrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .pick.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
 #ph:focus-visible+.pick{outline:3px solid var(--sky);outline-offset:2px}
@@ -153,11 +151,6 @@ code{overflow-wrap:anywhere;font-size:14px}
       <textarea id="tx" spellcheck="false" autocomplete="off"></textarea>
       <p class="hint">For a friend's flights you can't export: open their pilot page, select all, copy, paste here. Page text has no height, climbs, routes or wings, so those cards are left out.</p>
     </details>
-    <div class="f">
-      <p class="lab" id="wlab">Your wing colour <span class="opt">(optional)</span></p>
-      <div class="chips" id="wings" role="radiogroup" aria-labelledby="wlab"></div>
-      <p class="hint">Colours the cards and the wings drawn on them.</p>
-    </div>
     <div class="f">
       <p class="lab" id="plab">A photo of you <span class="opt">(optional)</span></p>
       <div class="phrow"><input type="file" id="ph" class="sr" accept="image/*" aria-describedby="plab phint"><label for="ph" class="pick alt">Choose a photo</label><span id="phprev"></span></div>
@@ -1510,18 +1503,8 @@ drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over'
 $('#tx').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(refresh,250)});
 try{$('#nm').value=localStorage.getItem('season-wrap-name')||''}catch(e){}
 $('#nm').addEventListener('change',()=>{try{localStorage.setItem('season-wrap-name',$('#nm').value.trim())}catch(e){}});
-/* optional: wing colour and a photo (the photo is cropped square and never leaves the browser) */
-const WINGS=[['','None'],['#E63946','Red'],['#FF7A1A','Orange'],['#FFD23F','Yellow'],['#5DBB46','Green'],['#2D6BFF','Blue'],['#7B4BBF','Purple'],['#E8467C','Pink'],['#14161C','Black'],['#F5F1E8','White']];
-let wingC='';try{wingC=localStorage.getItem('season-wrap-wing')||''}catch(e){}
-const setWing=v=>{wingC=v;try{localStorage.setItem('season-wrap-wing',v)}catch(e){}};
-(()=>{const box=$('#wings'),known=WINGS.some(([v])=>v===wingC);
-  const chip=(v,name,extra)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='wing';r.value=v;l.append(r);
-    if(extra)l.append(extra);else if(v){const d=document.createElement('span');d.className='dot';d.style.background=v;l.append(d)}
-    l.append(document.createTextNode(name));box.append(l);return r};
-  for(const [v,n] of WINGS){const r=chip(v,n);r.checked=v===wingC;r.addEventListener('change',()=>setWing(v))}
-  const pk=document.createElement('input');pk.type='color';pk.value=known?'#00A6A6':wingC;pk.setAttribute('aria-label','Pick another wing colour');
-  const rc=chip('custom','Other',pk);rc.checked=!known;rc.addEventListener('change',()=>setWing(pk.value));pk.addEventListener('input',()=>{rc.checked=true;setWing(pk.value)});
-})();
+/* optional photo (cropped square, never leaves the browser) */
+try{localStorage.removeItem('season-wrap-wing')}catch(e){}
 let photo=null;
 function showPhoto(){const box=$('#phprev');box.textContent='';if(!photo)return;
   const im=document.createElement('img');im.alt='Your photo';im.src=photo.toDataURL('image/jpeg',.7);
@@ -1532,8 +1515,8 @@ $('#ph').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
     const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);k.getContext('2d').drawImage(im,(w-m)/2,(h-m)*.3,m,m,0,0,900,900);photo=k;showPhoto()}
   catch(err){toast("That photo didn't open. Try a JPG or PNG.")}finally{URL.revokeObjectURL(u)}});
 $('#f').addEventListener('submit',async e=>{e.preventDefault();refresh();const S=pick();if(!S)return;
-  await fontsReady;const nm=$('#nm').value.trim()||'Pilot',now=new Date();stat=stats(nm,S,now);deck=deckFor(stat,{photo,wing:wingC||null});
-  viewing=false;setPacked({name:nm,Y:S,now,wing:wingC||null},true);openPlayer()});
+  await fontsReady;const nm=$('#nm').value.trim()||'Pilot',now=new Date();stat=stats(nm,S,now);deck=deckFor(stat,{photo});
+  viewing=false;setPacked({name:nm,Y:S,now,wing:null},true);openPlayer()});
 
 /* share panel */
 function openShare(){if(!held){held=true;heldAt=performance.now()}
