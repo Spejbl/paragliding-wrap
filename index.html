@@ -455,7 +455,7 @@ const THEME_OF={'The XC Hunter':'alpine','The Thermal Hunter':'alpine','The Tria
   'The Local Legend':'day','The Lap Machine':'day'};
 /* a guess card before one of the big numbers: the real value (rounded) and two decoys */
 function guessOf(s){
-  const h=hash(s.name+'|'+s.year+'|guess'),Q=[['km',s.km],s.n>=5&&['n',s.n],s.sec>=3600&&['h',s.sec/3600]].filter(Boolean),[q,real]=Q[h%Q.length];
+  const h=hash(s.name+'|'+s.year+'|guess'),Q=[['km',s.km],s.sec>=3600&&['h',s.sec/3600]].filter(Boolean),[q,real]=Q[h%Q.length];
   const r2=x=>{if(x<10)return Math.max(1,Math.round(x));const p=10**(Math.floor(Math.log10(x))-1);return Math.round(x/p)*p};
   const M=[[.45,1.8],[.5,2.2],[.6,2.5],[.4,1.6]][(h>>>4)%4];
   const v=real<10?[r2(real),Math.max(1,Math.round(real/2.5)),Math.round(real*2.4)+2]:[r2(real),r2(real*M[0]),r2(real*M[1])];
