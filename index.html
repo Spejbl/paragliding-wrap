@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cpath d='M7 31 Q32 8 57 31 L52 35 Q32 19 12 35Z' fill='%23D8F26A'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cpath d='M5 38L6.5 35.5L8.5 33L11 31L13.5 29L16.5 28L19.5 27L22.5 26.5L25.5 26L29 25.5L32 25.5L35 25.5L38.5 26L41.5 26.5L44.5 27L47.5 28L50.5 29L53 31L55.5 33L57.5 35.5L59 38L58 38.5L56 36.5L53.5 35L51.5 33.5L49 32.5L46.5 31.5L43.5 31L41 30.5L38 30L35 30L32 30L29 30L26 30L23 30.5L20.5 31L17.5 31.5L15 32.5L12.5 33.5L10.5 35L8 36.5L6 38.5Z' fill='%23D8F26A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-.hero{background:var(--sky);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 0}
+.hero{--sw:min(100vw - 2*max(5vw,16px),760px);background:linear-gradient(var(--sky) calc(100% - var(--sw)*.079),var(--bg) 0);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 0}
 .in{max-width:760px;margin:0 auto}
 h1{font-size:clamp(40px,8vw,64px);line-height:1.02;font-weight:900;margin:0 0 12px;text-wrap:balance}
 .hero p{font-size:18px;max-width:34em;margin:0}
@@ -130,14 +130,11 @@ code{overflow-wrap:anywhere;font-size:14px}
   <h1>Paragliding Wrap</h1>
   <p>Your year in the air as story cards, made from your own XContest flights: your records, your trips on a map, your top launches and what kind of pilot you are. Every pilot gets a different story.</p>
   <p class="ex"><a id="ex" href="#wzCWIQ7Wm40m15Kk9BXlajG8BvY3yLC2aUeGo9heqTGm0SrcQfA0c6WfwLDJ9jadCABvYOap93HeUBIHb42orn749kVbjBPIZvyDEJPDZfFHyoZVdSDIhozbHFsnlhzqA8qs1GQF7VDiuyA3JMXAiItdHqEjFNp03e72yZz1rj8Q7Q1yJGJ5ztj80jr1H1l540rUPzBn2y1s6IRaYSytGgqN2uR9T5htmACgUiejhIV3DOlK9N3L0nL6a98ilk2KFubdh9gSJVX67gnjMgbDZeQaYTIWTyVclBxS1r4ZBkFQoIC1JAFsFVH8bN4pK651Qpyy9gYtUp27ghdiDECDqnscm2V5xRhJ9sE7CyECO3jmBN1e9maLoGnQx4Em5MxAgT83DyjKdE3LCQYBK4zxzJeFB9ADXOLFnHSXoDCYyNNaN4rZOXMB1iB4PYsAO4ezZ2Is8ppsH1upk7OhCHrQRUq3JRiEEy5kXDx1FEJGiaHw8XS8GZR95tXCSV3rzi8xeHljNEdlEbCozNkBRu7HX27KQfeCnGGDxkafI8Lw8cD1XTcyfg1X4aMoe24PuW3F0tGLLJTG5ra4pwA3bN8H094cSp8IANYDcBkFvBAIqQA7BQCM15FbIhoD4kVHcza1S2UMfiJL5l7oC77sT2XvE2yunV520dQA59CQlLeFl5dgq3b48F7ht5iIoHRK6w10KVrsL8Gye6IIDXoJeE16bGryPRCrp9BjP8NmT4qb6oARFN1EMDDNsF8RwpFukDwtOpep1cd9EkL0eyHuJ088ZFQCwC9L2H9SEFCR896ITJzh3k556WW4OBjpz5RJ4So6gQ27Edja9YCeGcG3t1k6DduP3jniwxu0Xku0BU7OEjNXnEipKrWAGQFoiWT6Trkck6CQzjZRcI7P3Y3VB4EbFMEASwUa603viUOcLCz5oeaJFFLgnBg6m02ohs7YVSYb9AYsMY9C470EzTH7SK5UQk4p4zopxEX2aLc5AkiPPdmF5fNpM4FPgyN7S2QM2julH5xTl3p8FxTHl8GfI5oOBFaf8kNmEACFrWz4tkI6xQ45jZvglGWAeC251uz3pa4DjRhQYv4vNlwkuEGmZdNkHOrx0ICBbpwQ6qHu51zJ95u8liDrF0NdYe0CMXuhMI4oDyKZuFx2k5Ok7OP9piQ8wuUNSt8Cb4lhWH7GMi50GpFE0af1yXZnLJ2DQJOxJAsKLj63CyFT4ef5UgwNI6AWcSlAr4oCnKwgBtYw2k2EJWyAif359Ph1wBqCEaB0GqPr1RdA3ki5Sg1j7Ax1y3chPKxm9W5Fypq8CDWNL2GBXGbhuFv4d0fk20IR1GAAiQjnYv0hz8HW3AS3EiEEERlsk9GCs0Amr3JLZQ9Yt4PdJqg67avGjquEbCA9AQ4riMkSZ4YzPIGBAtYJH1m9ZuQVq7CxyI0EY6pgWbtqAbFO47NJ6dwh4n3a2acq1BZUzAg30WcIJUL2wDF3Fv00000001">See an example</a> <span>(made-up flights)</span></p>
-  <svg viewBox="0 0 760 230" aria-hidden="true">
-    <path d="M12 214 C 80 206 118 168 166 172 C 224 177 214 118 172 124 C 128 130 146 196 214 178 C 300 154 330 132 392 140 C 452 148 446 88 404 94 C 362 100 376 160 442 146 C 520 130 560 160 636 164" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="12" cy="214" r="8" fill="#FFD23F"/>
-    <g transform="translate(640 76)">
-      <path d="M-100 0 Q0 -64 100 0 L93 9 Q0 -40 -93 9 Z" fill="#fff"/>
-      <path d="M78 2 L0 84 M37 -12 L0 84 M0 -15 L0 84 M-37 -12 L0 84 M-78 2 L0 84" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/>
-      <circle cx="0" cy="88" r="6" fill="#fff"/>
-    </g>
+  <svg viewBox="0 0 760 260" aria-hidden="true">
+    <path d="M0 260 L0 200 C40 198 70 176 104 150 C118 140 128 140 142 152 C178 182 214 200 262 196 C318 191 352 172 404 178 C452 184 488 204 540 200 C596 196 640 182 692 188 C724 192 744 199 760 200 L760 260 Z" style="fill:var(--bg)"/>
+    <path d="M128 146 C 176 150 214 154 250 142 C 288 129 300 98 274 92 C 246 86 240 120 268 126 C 318 136 344 104 384 96 C 424 88 438 62 414 58 C 388 54 384 86 410 90 C 470 99 540 161.5 604 147.5" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+    <circle cx="128" cy="146" r="7" fill="#FFD23F"/>
+    <g class="wg"><path d="M517 72.4L518 69.8L519.1 67.2L520.4 64.7L521.8 62.3L523.4 60L525.1 57.8L526.9 55.7L528.8 53.6L530.8 51.7L532.9 49.9L535.1 48.1L537.3 46.4L539.6 44.9L542 43.4L544.4 42L546.9 40.7L549.4 39.5L551.9 38.3L554.5 37.2L557.1 36.2L559.7 35.3L562.4 34.4L565.1 33.6L567.8 32.9L570.5 32.2L573.2 31.6L575.9 31L578.7 30.5L581.4 30L584.2 29.6L586.9 29.2L589.7 28.9L592.5 28.6L595.3 28.3L598.1 28.1L600.8 28L603.6 27.8L606.4 27.7L609.2 27.6L612 27.6L614.8 27.6L617.6 27.7L620.4 27.8L623.2 28L625.9 28.1L628.7 28.3L631.5 28.6L634.3 28.9L637.1 29.2L639.8 29.6L642.6 30L645.3 30.5L648.1 31L650.8 31.6L653.5 32.2L656.2 32.9L658.9 33.6L661.6 34.4L664.3 35.3L666.9 36.2L669.5 37.2L672.1 38.3L674.6 39.5L677.1 40.7L679.6 42L682 43.4L684.4 44.9L686.7 46.4L688.9 48.1L691.1 49.9L693.2 51.7L695.2 53.6L697.1 55.7L698.9 57.8L700.6 60L702.2 62.3L703.6 64.7L704.9 67.2L706 69.8L707 72.4L705.8 72.8L704 70.7L702.4 68.5L700.8 66.4L699.2 64.4L697.4 62.5L695.6 60.6L693.7 58.9L691.8 57.2L689.8 55.6L687.7 54.1L685.6 52.6L683.4 51.3L681.2 50L678.9 48.8L676.6 47.6L674.3 46.6L671.9 45.6L669.5 44.6L667 43.7L664.5 42.9L662 42.1L659.5 41.4L657 40.7L654.4 40.1L651.9 39.6L649.3 39L646.7 38.6L644 38.1L641.4 37.7L638.8 37.4L636.1 37L633.5 36.7L630.8 36.5L628.1 36.3L625.4 36.1L622.8 35.9L620.1 35.8L617.4 35.7L614.7 35.6L612 35.6L609.3 35.6L606.6 35.7L603.9 35.8L601.2 35.9L598.6 36.1L595.9 36.3L593.2 36.5L590.5 36.7L587.9 37L585.2 37.4L582.6 37.7L580 38.1L577.3 38.6L574.7 39L572.1 39.6L569.6 40.1L567 40.7L564.5 41.4L562 42.1L559.5 42.9L557 43.7L554.5 44.6L552.1 45.6L549.7 46.6L547.4 47.6L545.1 48.8L542.8 50L540.6 51.3L538.4 52.6L536.3 54.1L534.2 55.6L532.2 57.2L530.3 58.9L528.4 60.6L526.6 62.5L524.8 64.4L523.2 66.4L521.6 68.5L520 70.7L518.2 72.8Z" fill="#fff"/><path d="" stroke="#14161C" stroke-opacity=".45" stroke-width=".8" fill="none"/><path d="M587.9 37L606.7 131.2M552.1 45.6L606.7 131.2M523.2 66.4L606.7 131.2M636.1 37L617.3 131.2M671.9 45.6L617.3 131.2M700.8 66.4L617.3 131.2" stroke="#14161C" stroke-opacity=".7" stroke-width="1.2" fill="none"/><circle cx="612" cy="136.7" r="2.5" fill="#14161C"/><path d="M610.8 138.9L613.2 138.9Q616 138.9 616 141.7L615.4 146.5L608.6 146.5L608 141.7Q608 138.9 610.8 138.9Z" fill="#14161C"/></g>
   </svg>
 </div></header>
 <main><div class="in">
@@ -241,7 +238,7 @@ const MONL=['January','February','March','April','May','June','July','August','S
 const pad=n=>String(n).padStart(2,'0');
 const fk=(x,d)=>x.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fi=x=>Math.round(x).toLocaleString('en-GB');
-const kmTot=x=>x>=100?fk(Math.round(x),0):x===0?'0':fk(x,1);
+const kmTot=x=>{const r=Math.round(x*10)/10;return r>=100||r%1===0?fk(Math.round(x),0):fk(r,1)};
 const pl=(n,a,b)=>n===1?a:b;
 const upT=sec=>sec>=3600?[String(Math.round(sec/3600)),pl(Math.round(sec/3600),'hour up','hours up')]:[String(Math.max(1,Math.round(sec/60))),'min up'];
 const region=(()=>{try{const d=new Intl.DisplayNames(['en'],{type:'region'});return c=>{try{return d.of(c)||c}catch(e){return c}}}catch(e){return c=>c}})();
@@ -613,14 +610,22 @@ function BIGM(c,v,u,x,y,z,col,ucol,mot,e,o={}){
   c.restore();
 }
 const rr=(c,x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+/* the wing seen from the front: a flat middle that curls down at the tips, thick in the middle, thin at the tips;
+   three faint lines a side to two risers, a small pilot. o.lines = line and pilot colour; o.cells is ignored */
 function wing(c,cx,cy,w,col,o={}){
-  const q=(p,r,s,u)=>[(1-u)**2*p[0]+2*u*(1-u)*r[0]+u*u*s[0],(1-u)**2*p[1]+2*u*(1-u)*r[1]+u*u*s[1]];
-  const T0=[cx-w/2,cy],T1=[cx,cy-w*.32],T2=[cx+w/2,cy],B0=[cx-w/2+w*.035,cy+w*.045],B1=[cx,cy-w*.2],B2=[cx+w/2-w*.035,cy+w*.045];
-  c.save();c.fillStyle=col;c.beginPath();c.moveTo(...T0);c.quadraticCurveTo(...T1,...T2);c.lineTo(...B2);c.quadraticCurveTo(...B1,...B0);c.closePath();c.fill();
-  if(o.cells){c.strokeStyle=o.cells;c.lineWidth=Math.max(1,w/300);c.beginPath();for(let i=1;i<16;i++){c.moveTo(...q(T0,T1,T2,i/16));c.lineTo(...q(B0,B1,B2,i/16))}c.stroke()}
-  if(o.lines){const px=cx,py=cy+w*.42;c.strokeStyle=o.lines;c.lineWidth=Math.max(1,w/380);c.beginPath();
-    for(const u of [.06,.28,.5,.72,.94]){c.moveTo(...q(B2,B1,B0,u));c.lineTo(px,py-w*.02)}c.stroke();
-    c.fillStyle=o.lines;c.beginPath();c.arc(px,py,w*.022,0,7);c.fill();c.fillRect(px-w*.02,py+w*.018,w*.04,w*.03)}
+  const N=40;let x=0,y=0;const h=[[0,0,0]];
+  for(let i=1;i<=N;i++){const s=i/N,p=.5*s+.72*s*s*s;x+=Math.cos(p)/N;y+=Math.sin(p)/N;h.push([x,y,p])}
+  const k=(w/2)/x,top=cy-.16*w,S=[];
+  for(let i=N;i>0;i--)S.push({x:cx-h[i][0]*k,y:top+h[i][1]*k,p:-h[i][2],u:-i/N});
+  for(let i=0;i<=N;i++)S.push({x:cx+h[i][0]*k,y:top+h[i][1]*k,p:h[i][2],u:i/N});
+  const I=S.map(q=>{const t=w*(.007+.035*Math.pow(Math.max(0,1-Math.abs(q.u)**2.4),.7));return {x:q.x-Math.sin(q.p)*t,y:q.y+Math.cos(q.p)*t,u:q.u}});
+  c.save();c.fillStyle=col;c.beginPath();S.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));
+  for(let i=I.length-1;i>=0;i--)c.lineTo(I[i].x,I[i].y);c.closePath();c.fill();
+  if(o.lines){const py=cy+.42*w,ry=py-w*.035;c.strokeStyle=o.lines;c.globalAlpha=.6;c.lineWidth=Math.max(1,w/260);c.beginPath();
+    for(const sd of [-1,1])for(const t of [.22,.58,.93]){const q=I.reduce((a,b)=>Math.abs(b.u-sd*t)<Math.abs(a.u-sd*t)?b:a);c.moveTo(q.x,q.y);c.lineTo(cx+sd*w*.028,ry)}
+    c.stroke();c.globalAlpha=1;c.fillStyle=o.lines;c.beginPath();c.arc(cx,py-w*.006,w*.013,0,7);c.fill();
+    const bw=w*.042,bh=w*.04,x0=cx-bw/2,y0=py+w*.006,r=bw*.35;c.beginPath();c.moveTo(x0+r,y0);c.lineTo(x0+bw-r,y0);c.quadraticCurveTo(x0+bw,y0,x0+bw,y0+r);
+    c.lineTo(x0+bw*.92,y0+bh);c.lineTo(x0+bw*.08,y0+bh);c.lineTo(x0,y0+r);c.quadraticCurveTo(x0,y0,x0+r,y0);c.fill()}
   c.restore();
 }
 function trackPts(seed,x0,y0,x1,y1,loops=3,amp=60){
