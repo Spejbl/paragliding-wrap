@@ -88,6 +88,7 @@ code{overflow-wrap:anywhere;font-size:14px}
 #share .panel{background:#fff;color:#14161C;border-radius:20px;padding:18px;width:min(460px,100%);max-height:calc(100vh - 24px);overflow:auto;display:grid;gap:8px}
 #share h2{margin:0;font:900 22px/1.1 Archivo,"Helvetica Neue",Arial,sans-serif}
 .shnote{margin:0 0 4px;font-size:14px;line-height:1.4;color:#4a4f5c}
+.shnote.tag{margin:4px 0 0;text-align:center}.shnote a{color:#14161C;font-weight:800}
 .opt2{display:grid;gap:2px;text-align:left;min-height:56px;padding:10px 14px;border-radius:14px;border:2px solid #e3e5ea;background:#fff;color:#14161C;font:15px/1.35 Archivo,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .opt2 b{font:800 17px/1.2 Archivo,"Helvetica Neue",Arial,sans-serif}
 .opt2 span{font-size:14px;color:#4a4f5c}
@@ -175,7 +176,8 @@ code{overflow-wrap:anywhere;font-size:14px}
       <li>Add both files above, or drop them on the box.</li>
     </ol>
     <p>Once your wrap-up plays, tap <strong>Share</strong>: a one-minute <strong>video</strong> for a story or a reel, a <strong>carousel</strong> for a post, single cards, or a <strong>link</strong> that opens your story for whoever you send it to. Where your phone allows it, Share opens its share menu with Instagram, Facebook and WhatsApp; otherwise the files are saved and you post them from your gallery. The video has no music, so add a song in Instagram.</p>
-    <p class="small">Your flights stay in this browser: nothing is uploaded. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it. Not affiliated with XContest.</p>
+    <p class="small">Your flights stay in this browser: nothing is uploaded. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it.</p>
+    <p class="small by">Made by <a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a>: I fly paragliders and make reels about it.</p>
   </section>
 </div></main>
 
@@ -197,6 +199,7 @@ code{overflow-wrap:anywhere;font-size:14px}
     <button class="opt2" id="saveAll" type="button"><b>All story cards</b><span>Every card as an image, in one .zip.</span></button>
     <button class="opt2" id="link" type="button"><b>Link</b><span id="linksub">Opens this story for anyone. Your flights travel inside the link; nothing is uploaded.</span></button>
     <textarea id="lnk" readonly hidden aria-label="Link to this wrap-up"></textarea>
+    <p class="shnote tag">Posting it? Tag <a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a>.</p>
     <button class="btn" id="shx" type="button">Done</button>
   </div>
 </div>
@@ -1206,7 +1209,7 @@ function deckFor(s,opt={}){
         if(s.countries.length)WR(c,`${s.countries.length} ${pl(s.countries.length,'country','countries')}`,MX,y,48,600,p.sub,{a:seg(t,.55,.9)});
       }
       c.font=F(72,900);WR(c,bye,MX,c.measureText(bye).width>W-2*MX?1420:1490,72,900,p.line,{a:seg(t,.6,1),lh:1.05});
-      T(c,'Made with Season Wrap · not affiliated with XContest',MX,FOOT,28,600,p.sub);
+      T(c,'Season Wrap by @krystof.viktora',MX,FOOT,30,700,p.sub);
     },`${s.name}, ${s.year}: ${s.n} flights, ${kmTot(s.km)} km.`,{foot:false,vars:['list','tiles']});
   }
 

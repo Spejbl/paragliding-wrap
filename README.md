@@ -9,4 +9,4 @@ Share it as a video for a story or a reel, a carousel for a post, single cards, 
 
 Everything runs in your browser. Your flights are not uploaded anywhere; a shared link carries them inside the link itself.
 
-Not affiliated with XContest. Country outlines: Natural Earth (public domain), via world-atlas. Font: Archivo (SIL Open Font License).
+Made by [@krystof.viktora](https://www.instagram.com/krystof.viktora/). Country outlines: Natural Earth (public domain), via world-atlas. Font: Archivo (SIL Open Font License).
