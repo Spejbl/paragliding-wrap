@@ -13,27 +13,47 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cpath d='M5 38L6.5 35.5L8.5 33L11 31L13.5 29L16.5 28L19.5 27L22.5 26.5L25.5 26L29 25.5L32 25.5L35 25.5L38.5 26L41.5 26.5L44.5 27L47.5 28L50.5 29L53 31L55.5 33L57.5 35.5L59 38L58 38.5L56 36.5L53.5 35L51.5 33.5L49 32.5L46.5 31.5L43.5 31L41 30.5L38 30L35 30L32 30L29 30L26 30L23 30.5L20.5 31L17.5 31.5L15 32.5L12.5 33.5L10.5 35L8 36.5L6 38.5Z' fill='%23D8F26A'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232D5FC0'/%3E%3Cpath d='M5 38L6.5 35.5L8.5 33L11 31L13.5 29L16.5 28L19.5 27L22.5 26.5L25.5 26L29 25.5L32 25.5L35 25.5L38.5 26L41.5 26.5L44.5 27L47.5 28L50.5 29L53 31L55.5 33L57.5 35.5L59 38L58 38.5L56 36.5L53.5 35L51.5 33.5L49 32.5L46.5 31.5L43.5 31L41 30.5L38 30L35 30L32 30L29 30L26 30L23 30.5L20.5 31L17.5 31.5L15 32.5L12.5 33.5L10.5 35L8 36.5L6 38.5Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: proud and a little self-mocking, the way pilots talk on launch.
    IDEA: a year's logbook retold as tap-through story cards.
-   PICTURE: a canopy over a GPS track with thermal loops, on flat sky colours.
-   COLOUR and TYPE: sky blue, sun yellow, sunset orange, ink, paper, wing pink; Archivo 900 numbers, 500-700 text.
-   LAYOUT: sky band with the wing, one calm form column, the story player full screen. */
-:root{color-scheme:light dark;--bg:light-dark(#F5F1E8,#14161C);--ink:light-dark(#14161C,#F5F1E8);--soft:light-dark(#5f5d58,#b3afa6);--line:light-dark(#d6cfc2,#353843);--field:light-dark(#fff,#1d2028);--over:light-dark(#e6eeff,#1b2440);--sky:#2D6BFF;--warn:light-dark(#9a3a00,#ffb38a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   PICTURE: the cards' sky: the page runs through a flying day as you scroll (dawn at the top, dusk at the bottom),
+   flat clouds, a small glider, the front-view wing and the name small and letterspaced, as on every card.
+   COLOUR and TYPE: white on sky, sun yellow #FFD34D for the one thing that matters; Archivo 900 big, 500-800 text.
+   LAYOUT: centred hero with three live example cards, one calm form column, the story player full screen. */
+:root{color-scheme:dark;--bg:#1B2350;--ink:#fff;--soft:rgba(255,255,255,.86);--line:rgba(255,255,255,.32);--field:rgba(8,14,48,.32);--over:rgba(255,255,255,.16);--sky:#FFD34D;--acc:#FFD34D;--dark:#14161C;--warn:#FFC4A3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-.hero{--sw:min(100vw - 2*max(5vw,16px),760px);background:linear-gradient(var(--sky) calc(100% - var(--sw)*.079),var(--bg) 0);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 0}
+html{background:#36296A}
+body{margin:0;min-height:100vh;background:linear-gradient(#1B2350 0,#3D3C78 9%,#5A4A8E 17%,#2D5FC0 30%,#1F5BC4 48%,#3460BC 64%,#6A47A0 82%,#36296A 100%);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:#fff;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.hero{position:relative;padding:clamp(36px,7vw,64px) max(5vw,16px) 0;text-align:center;overflow:hidden}
 .in{max-width:760px;margin:0 auto}
-h1{font-size:clamp(40px,8vw,64px);line-height:1.02;font-weight:900;margin:0 0 12px;text-wrap:balance}
-.hero p{font-size:18px;max-width:34em;margin:0}
-.hero .ex{margin-top:14px;font-size:16px}.hero .ex a{color:#fff;font-weight:800;text-decoration-thickness:2px;text-underline-offset:3px;display:inline-block;padding:10px 0}.hero .ex span{opacity:.8}
-.hero svg{display:block;width:100%;height:auto;margin-top:12px}
-main{padding:32px max(5vw,16px) 64px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:clamp(28px,6vw,44px)}
+.brand svg{width:46px;height:auto}
+h1{font-size:15px;line-height:1;font-weight:800;letter-spacing:.32em;text-transform:uppercase;margin:0;padding-left:.32em}
+.big{margin:0 0 14px;line-height:1}
+.big span{display:block;font-size:clamp(24px,4.6vw,32px);font-weight:700;margin-bottom:6px}
+.big b{display:block;font-size:clamp(52px,12vw,92px);font-weight:900;color:var(--acc);letter-spacing:-.01em}
+.hero .lede{font-size:18px;max-width:31em;margin:0 auto;text-wrap:balance}
+.fan{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;margin:clamp(26px,5vw,38px) auto 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fan canvas{display:block;width:clamp(100px,25vw,168px);aspect-ratio:9/16;border-radius:12px;background:linear-gradient(#173E96,#2D5FC0 60%,#8DB5EA);box-shadow:0 18px 40px rgba(6,10,40,.4);transition:transform .35s ease}
+.fan canvas:nth-child(1){transform:translate(22%,6%) rotate(-8deg)}
+.fan canvas:nth-child(2){position:relative;z-index:1;width:clamp(116px,29vw,196px)}
+.fan canvas:nth-child(3){transform:translate(-22%,6%) rotate(8deg)}
+.fan:hover canvas:nth-child(1),.fan:focus-visible canvas:nth-child(1){transform:translate(14%,3%) rotate(-11deg)}
+.fan:hover canvas:nth-child(3),.fan:focus-visible canvas:nth-child(3){transform:translate(-14%,3%) rotate(11deg)}
+.fan:hover canvas:nth-child(2){transform:translateY(-6px)}
+.hero .ex{margin:6px 0 0;font-size:16px}.hero .ex a{font-weight:800;text-decoration-thickness:2px;display:inline-block;padding:10px 0}.hero .ex span{color:var(--soft)}
+.clouds{position:relative;height:clamp(64px,11vw,96px);margin:calc(-.7*clamp(64px,11vw,96px)) calc(-1*max(5vw,16px)) 0}
+.clouds svg{position:absolute;bottom:0;left:50%;width:max(100%,560px);height:auto;transform:translateX(-50%);-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.clouds .glider{bottom:52%;left:0;width:30px;height:auto;transform:none;animation:drift 70s linear infinite}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(calc(100vw + 40px))}}
+@media(prefers-reduced-motion:reduce){.clouds .glider{animation:none;left:62%}.fan canvas{transition:none}}
+main{padding:8px max(5vw,16px) 64px}
+main .in{max-width:600px}
 .f{margin-bottom:22px}
 label,legend,.lab{display:block;font-weight:800;margin:0 0 6px;padding:0}
 .hint{color:var(--soft);font-size:15px;margin:6px 0 0}
@@ -43,7 +63,7 @@ textarea{min-height:150px;resize:vertical;font-size:14px}
 .drop{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:20px;border:2px dashed var(--line);border-radius:14px;background:var(--field)}
 .drop.over{border-color:var(--sky);background:var(--over)}
 .drop .hint{margin:0}
-.pick{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;margin:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer}
+.pick{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;margin:0;border-radius:999px;background:#fff;color:var(--dark);font-weight:800;cursor:pointer}
 #file:focus-visible+.pick{outline:3px solid var(--sky);outline-offset:2px}
 #loaded{list-style:none;margin:8px 0 0;padding:0}
 #loaded li{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -59,9 +79,9 @@ fieldset{border:0;margin:0 0 22px;padding:0}
 .chips input{accent-color:var(--sky);width:18px;height:18px;margin:0}
 #msg{min-height:1.55em;margin:0 0 16px;font-weight:600}
 #msg.warn{color:var(--warn)}
-.go{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--sky);color:#fff;font:800 18px Archivo,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
-.go:disabled{opacity:.45;cursor:not-allowed}
-.how{margin-top:40px;border-top:2px solid var(--line);padding-top:24px}
+.go{min-height:56px;padding:0 30px;border:0;border-radius:999px;background:var(--acc);color:var(--dark);box-shadow:0 8px 24px rgba(6,10,40,.28);font:800 18px Archivo,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.go:disabled{background:rgba(255,255,255,.18);color:rgba(255,255,255,.7);box-shadow:none;cursor:not-allowed}
+.how{margin-top:48px;border-top:1px solid var(--line);padding-top:28px}
 .how h2{font-size:24px;line-height:1.2;margin:0 0 10px}
 .how ol{padding-left:1.3em;margin:0 0 14px}.how li{margin-bottom:8px}
 .small{color:var(--soft);font-size:14px}
@@ -110,11 +130,11 @@ code{overflow-wrap:anywhere;font-size:14px}
 #lnk{width:100%;min-height:84px;font:13px/1.35 ui-monospace,Menlo,monospace;border:2px solid #e3e5ea;border-radius:12px;padding:8px;resize:none;word-break:break-all}
 #lnk[hidden]{display:none}
 #share .btn{background:#14161C;color:#fff;margin-top:4px}
-#last{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px;padding:12px 14px;border-radius:14px;background:rgba(20,22,28,.06)}
+#last{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 22px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.12)}
 #last[hidden]{display:none}
 #last p{margin:0;flex:1 1 200px;font-weight:700}
-#last button{min-height:44px;padding:0 16px;border-radius:999px;font:800 15px Archivo,"Helvetica Neue",Arial,sans-serif;cursor:pointer;border:2px solid #14161C;background:#14161C;color:#fff}
-#last button.x2{background:transparent;color:#14161C}
+#last button{min-height:44px;padding:0 16px;border-radius:999px;font:800 15px Archivo,"Helvetica Neue",Arial,sans-serif;cursor:pointer;border:2px solid #fff;background:#fff;color:#14161C}
+#last button.x2{background:transparent;color:#fff;border-color:var(--line)}
 @media(min-width:700px){#share{align-items:center}}
 .opt{font-weight:600;color:var(--soft)}
 .phrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
@@ -127,15 +147,17 @@ code{overflow-wrap:anywhere;font-size:14px}
 </head>
 <body>
 <header class="hero"><div class="in">
-  <h1>Paragliding Wrap</h1>
-  <p>Your year in the air as story cards, made from your own XContest flights: your records, your trips on a map, your top launches and what kind of pilot you are. Every pilot gets a different story.</p>
+  <div class="brand"><svg viewBox="512 22 200 128" aria-hidden="true"><path d="M517 72.4L518 69.8L519.1 67.2L520.4 64.7L521.8 62.3L523.4 60L525.1 57.8L526.9 55.7L528.8 53.6L530.8 51.7L532.9 49.9L535.1 48.1L537.3 46.4L539.6 44.9L542 43.4L544.4 42L546.9 40.7L549.4 39.5L551.9 38.3L554.5 37.2L557.1 36.2L559.7 35.3L562.4 34.4L565.1 33.6L567.8 32.9L570.5 32.2L573.2 31.6L575.9 31L578.7 30.5L581.4 30L584.2 29.6L586.9 29.2L589.7 28.9L592.5 28.6L595.3 28.3L598.1 28.1L600.8 28L603.6 27.8L606.4 27.7L609.2 27.6L612 27.6L614.8 27.6L617.6 27.7L620.4 27.8L623.2 28L625.9 28.1L628.7 28.3L631.5 28.6L634.3 28.9L637.1 29.2L639.8 29.6L642.6 30L645.3 30.5L648.1 31L650.8 31.6L653.5 32.2L656.2 32.9L658.9 33.6L661.6 34.4L664.3 35.3L666.9 36.2L669.5 37.2L672.1 38.3L674.6 39.5L677.1 40.7L679.6 42L682 43.4L684.4 44.9L686.7 46.4L688.9 48.1L691.1 49.9L693.2 51.7L695.2 53.6L697.1 55.7L698.9 57.8L700.6 60L702.2 62.3L703.6 64.7L704.9 67.2L706 69.8L707 72.4L705.8 72.8L704 70.7L702.4 68.5L700.8 66.4L699.2 64.4L697.4 62.5L695.6 60.6L693.7 58.9L691.8 57.2L689.8 55.6L687.7 54.1L685.6 52.6L683.4 51.3L681.2 50L678.9 48.8L676.6 47.6L674.3 46.6L671.9 45.6L669.5 44.6L667 43.7L664.5 42.9L662 42.1L659.5 41.4L657 40.7L654.4 40.1L651.9 39.6L649.3 39L646.7 38.6L644 38.1L641.4 37.7L638.8 37.4L636.1 37L633.5 36.7L630.8 36.5L628.1 36.3L625.4 36.1L622.8 35.9L620.1 35.8L617.4 35.7L614.7 35.6L612 35.6L609.3 35.6L606.6 35.7L603.9 35.8L601.2 35.9L598.6 36.1L595.9 36.3L593.2 36.5L590.5 36.7L587.9 37L585.2 37.4L582.6 37.7L580 38.1L577.3 38.6L574.7 39L572.1 39.6L569.6 40.1L567 40.7L564.5 41.4L562 42.1L559.5 42.9L557 43.7L554.5 44.6L552.1 45.6L549.7 46.6L547.4 47.6L545.1 48.8L542.8 50L540.6 51.3L538.4 52.6L536.3 54.1L534.2 55.6L532.2 57.2L530.3 58.9L528.4 60.6L526.6 62.5L524.8 64.4L523.2 66.4L521.6 68.5L520 70.7L518.2 72.8Z" fill="#fff"/><path d="" stroke="#fff" stroke-opacity=".45" stroke-width=".8" fill="none"/><path d="M587.9 37L606.7 131.2M552.1 45.6L606.7 131.2M523.2 66.4L606.7 131.2M636.1 37L617.3 131.2M671.9 45.6L617.3 131.2M700.8 66.4L617.3 131.2" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" fill="none"/><circle cx="612" cy="136.7" r="2.5" fill="#fff"/><path d="M610.8 138.9L613.2 138.9Q616 138.9 616 141.7L615.4 146.5L608.6 146.5L608 141.7Q608 138.9 610.8 138.9Z" fill="#fff"/></svg><h1>Paragliding Wrap</h1></div>
+  <p class="big"><span>Your year</span><b>in the air</b></p>
+  <p class="lede">Story cards made from your own XContest flights: your records, your trips on a map, your top launches and what kind of pilot you are. Every pilot gets a different story.</p>
+  <button type="button" class="fan" id="fan" aria-label="See an example wrap-up (made-up flights)"><canvas width="360" height="640" aria-hidden="true"></canvas><canvas width="360" height="640" aria-hidden="true"></canvas><canvas width="360" height="640" aria-hidden="true"></canvas></button>
+  <div class="clouds" aria-hidden="true">
+    <svg viewBox="0 0 760 120"><defs><clipPath id="cl"><rect width="760" height="120"/></clipPath></defs><g clip-path="url(#cl)">
+      <g fill="#fff" fill-opacity=".14"><circle cx="497.6" cy="124.6" r="36.8"/><circle cx="539" cy="110.8" r="55.2"/><circle cx="589.6" cy="101.6" r="69"/><circle cx="640.2" cy="115.4" r="50.6"/><circle cx="677" cy="126.9" r="32.2"/></g>
+      <g fill="#fff" fill-opacity=".2"><circle cx="76" cy="126" r="48"/><circle cx="130" cy="108" r="72"/><circle cx="196" cy="96" r="90"/><circle cx="262" cy="114" r="66"/><circle cx="310" cy="129" r="42"/></g></g></svg>
+    <svg class="glider" viewBox="512 22 200 128"><path d="M517 72.4L518 69.8L519.1 67.2L520.4 64.7L521.8 62.3L523.4 60L525.1 57.8L526.9 55.7L528.8 53.6L530.8 51.7L532.9 49.9L535.1 48.1L537.3 46.4L539.6 44.9L542 43.4L544.4 42L546.9 40.7L549.4 39.5L551.9 38.3L554.5 37.2L557.1 36.2L559.7 35.3L562.4 34.4L565.1 33.6L567.8 32.9L570.5 32.2L573.2 31.6L575.9 31L578.7 30.5L581.4 30L584.2 29.6L586.9 29.2L589.7 28.9L592.5 28.6L595.3 28.3L598.1 28.1L600.8 28L603.6 27.8L606.4 27.7L609.2 27.6L612 27.6L614.8 27.6L617.6 27.7L620.4 27.8L623.2 28L625.9 28.1L628.7 28.3L631.5 28.6L634.3 28.9L637.1 29.2L639.8 29.6L642.6 30L645.3 30.5L648.1 31L650.8 31.6L653.5 32.2L656.2 32.9L658.9 33.6L661.6 34.4L664.3 35.3L666.9 36.2L669.5 37.2L672.1 38.3L674.6 39.5L677.1 40.7L679.6 42L682 43.4L684.4 44.9L686.7 46.4L688.9 48.1L691.1 49.9L693.2 51.7L695.2 53.6L697.1 55.7L698.9 57.8L700.6 60L702.2 62.3L703.6 64.7L704.9 67.2L706 69.8L707 72.4L705.8 72.8L704 70.7L702.4 68.5L700.8 66.4L699.2 64.4L697.4 62.5L695.6 60.6L693.7 58.9L691.8 57.2L689.8 55.6L687.7 54.1L685.6 52.6L683.4 51.3L681.2 50L678.9 48.8L676.6 47.6L674.3 46.6L671.9 45.6L669.5 44.6L667 43.7L664.5 42.9L662 42.1L659.5 41.4L657 40.7L654.4 40.1L651.9 39.6L649.3 39L646.7 38.6L644 38.1L641.4 37.7L638.8 37.4L636.1 37L633.5 36.7L630.8 36.5L628.1 36.3L625.4 36.1L622.8 35.9L620.1 35.8L617.4 35.7L614.7 35.6L612 35.6L609.3 35.6L606.6 35.7L603.9 35.8L601.2 35.9L598.6 36.1L595.9 36.3L593.2 36.5L590.5 36.7L587.9 37L585.2 37.4L582.6 37.7L580 38.1L577.3 38.6L574.7 39L572.1 39.6L569.6 40.1L567 40.7L564.5 41.4L562 42.1L559.5 42.9L557 43.7L554.5 44.6L552.1 45.6L549.7 46.6L547.4 47.6L545.1 48.8L542.8 50L540.6 51.3L538.4 52.6L536.3 54.1L534.2 55.6L532.2 57.2L530.3 58.9L528.4 60.6L526.6 62.5L524.8 64.4L523.2 66.4L521.6 68.5L520 70.7L518.2 72.8Z" fill="#fff"/><path d="" stroke="#fff" stroke-opacity=".45" stroke-width=".8" fill="none"/><path d="M587.9 37L606.7 131.2M552.1 45.6L606.7 131.2M523.2 66.4L606.7 131.2M636.1 37L617.3 131.2M671.9 45.6L617.3 131.2M700.8 66.4L617.3 131.2" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" fill="none"/><circle cx="612" cy="136.7" r="2.5" fill="#fff"/><path d="M610.8 138.9L613.2 138.9Q616 138.9 616 141.7L615.4 146.5L608.6 146.5L608 141.7Q608 138.9 610.8 138.9Z" fill="#fff"/></svg>
+  </div>
   <p class="ex"><a id="ex" href="#wzCWIQ7Wm40m15Kk9BXlajG8BvY3yLC2aUeGo9heqTGm0SrcQfA0c6WfwLDJ9jadCABvYOap93HeUBIHb42orn749kVbjBPIZvyDEJPDZfFHyoZVdSDIhozbHFsnlhzqA8qs1GQF7VDiuyA3JMXAiItdHqEjFNp03e72yZz1rj8Q7Q1yJGJ5ztj80jr1H1l540rUPzBn2y1s6IRaYSytGgqN2uR9T5htmACgUiejhIV3DOlK9N3L0nL6a98ilk2KFubdh9gSJVX67gnjMgbDZeQaYTIWTyVclBxS1r4ZBkFQoIC1JAFsFVH8bN4pK651Qpyy9gYtUp27ghdiDECDqnscm2V5xRhJ9sE7CyECO3jmBN1e9maLoGnQx4Em5MxAgT83DyjKdE3LCQYBK4zxzJeFB9ADXOLFnHSXoDCYyNNaN4rZOXMB1iB4PYsAO4ezZ2Is8ppsH1upk7OhCHrQRUq3JRiEEy5kXDx1FEJGiaHw8XS8GZR95tXCSV3rzi8xeHljNEdlEbCozNkBRu7HX27KQfeCnGGDxkafI8Lw8cD1XTcyfg1X4aMoe24PuW3F0tGLLJTG5ra4pwA3bN8H094cSp8IANYDcBkFvBAIqQA7BQCM15FbIhoD4kVHcza1S2UMfiJL5l7oC77sT2XvE2yunV520dQA59CQlLeFl5dgq3b48F7ht5iIoHRK6w10KVrsL8Gye6IIDXoJeE16bGryPRCrp9BjP8NmT4qb6oARFN1EMDDNsF8RwpFukDwtOpep1cd9EkL0eyHuJ088ZFQCwC9L2H9SEFCR896ITJzh3k556WW4OBjpz5RJ4So6gQ27Edja9YCeGcG3t1k6DduP3jniwxu0Xku0BU7OEjNXnEipKrWAGQFoiWT6Trkck6CQzjZRcI7P3Y3VB4EbFMEASwUa603viUOcLCz5oeaJFFLgnBg6m02ohs7YVSYb9AYsMY9C470EzTH7SK5UQk4p4zopxEX2aLc5AkiPPdmF5fNpM4FPgyN7S2QM2julH5xTl3p8FxTHl8GfI5oOBFaf8kNmEACFrWz4tkI6xQ45jZvglGWAeC251uz3pa4DjRhQYv4vNlwkuEGmZdNkHOrx0ICBbpwQ6qHu51zJ95u8liDrF0NdYe0CMXuhMI4oDyKZuFx2k5Ok7OP9piQ8wuUNSt8Cb4lhWH7GMi50GpFE0af1yXZnLJ2DQJOxJAsKLj63CyFT4ef5UgwNI6AWcSlAr4oCnKwgBtYw2k2EJWyAif359Ph1wBqCEaB0GqPr1RdA3ki5Sg1j7Ax1y3chPKxm9W5Fypq8CDWNL2GBXGbhuFv4d0fk20IR1GAAiQjnYv0hz8HW3AS3EiEEERlsk9GCs0Amr3JLZQ9Yt4PdJqg67avGjquEbCA9AQ4riMkSZ4YzPIGBAtYJH1m9ZuQVq7CxyI0EY6pgWbtqAbFO47NJ6dwh4n3a2acq1BZUzAg30WcIJUL2wDF3Fv00000001">See an example</a> <span>(made-up flights)</span></p>
-  <svg viewBox="0 0 760 260" aria-hidden="true">
-    <path d="M0 260 L0 200 C40 198 70 176 104 150 C118 140 128 140 142 152 C178 182 214 200 262 196 C318 191 352 172 404 178 C452 184 488 204 540 200 C596 196 640 182 692 188 C724 192 744 199 760 200 L760 260 Z" style="fill:var(--bg)"/>
-    <path d="M128 146 C 176 150 214 154 250 142 C 288 129 300 98 274 92 C 246 86 240 120 268 126 C 318 136 344 104 384 96 C 424 88 438 62 414 58 C 388 54 384 86 410 90 C 470 99 540 161.5 604 147.5" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
-    <circle cx="128" cy="146" r="7" fill="#FFD23F"/>
-    <g class="wg"><path d="M517 72.4L518 69.8L519.1 67.2L520.4 64.7L521.8 62.3L523.4 60L525.1 57.8L526.9 55.7L528.8 53.6L530.8 51.7L532.9 49.9L535.1 48.1L537.3 46.4L539.6 44.9L542 43.4L544.4 42L546.9 40.7L549.4 39.5L551.9 38.3L554.5 37.2L557.1 36.2L559.7 35.3L562.4 34.4L565.1 33.6L567.8 32.9L570.5 32.2L573.2 31.6L575.9 31L578.7 30.5L581.4 30L584.2 29.6L586.9 29.2L589.7 28.9L592.5 28.6L595.3 28.3L598.1 28.1L600.8 28L603.6 27.8L606.4 27.7L609.2 27.6L612 27.6L614.8 27.6L617.6 27.7L620.4 27.8L623.2 28L625.9 28.1L628.7 28.3L631.5 28.6L634.3 28.9L637.1 29.2L639.8 29.6L642.6 30L645.3 30.5L648.1 31L650.8 31.6L653.5 32.2L656.2 32.9L658.9 33.6L661.6 34.4L664.3 35.3L666.9 36.2L669.5 37.2L672.1 38.3L674.6 39.5L677.1 40.7L679.6 42L682 43.4L684.4 44.9L686.7 46.4L688.9 48.1L691.1 49.9L693.2 51.7L695.2 53.6L697.1 55.7L698.9 57.8L700.6 60L702.2 62.3L703.6 64.7L704.9 67.2L706 69.8L707 72.4L705.8 72.8L704 70.7L702.4 68.5L700.8 66.4L699.2 64.4L697.4 62.5L695.6 60.6L693.7 58.9L691.8 57.2L689.8 55.6L687.7 54.1L685.6 52.6L683.4 51.3L681.2 50L678.9 48.8L676.6 47.6L674.3 46.6L671.9 45.6L669.5 44.6L667 43.7L664.5 42.9L662 42.1L659.5 41.4L657 40.7L654.4 40.1L651.9 39.6L649.3 39L646.7 38.6L644 38.1L641.4 37.7L638.8 37.4L636.1 37L633.5 36.7L630.8 36.5L628.1 36.3L625.4 36.1L622.8 35.9L620.1 35.8L617.4 35.7L614.7 35.6L612 35.6L609.3 35.6L606.6 35.7L603.9 35.8L601.2 35.9L598.6 36.1L595.9 36.3L593.2 36.5L590.5 36.7L587.9 37L585.2 37.4L582.6 37.7L580 38.1L577.3 38.6L574.7 39L572.1 39.6L569.6 40.1L567 40.7L564.5 41.4L562 42.1L559.5 42.9L557 43.7L554.5 44.6L552.1 45.6L549.7 46.6L547.4 47.6L545.1 48.8L542.8 50L540.6 51.3L538.4 52.6L536.3 54.1L534.2 55.6L532.2 57.2L530.3 58.9L528.4 60.6L526.6 62.5L524.8 64.4L523.2 66.4L521.6 68.5L520 70.7L518.2 72.8Z" fill="#fff"/><path d="" stroke="#14161C" stroke-opacity=".45" stroke-width=".8" fill="none"/><path d="M587.9 37L606.7 131.2M552.1 45.6L606.7 131.2M523.2 66.4L606.7 131.2M636.1 37L617.3 131.2M671.9 45.6L617.3 131.2M700.8 66.4L617.3 131.2" stroke="#14161C" stroke-opacity=".7" stroke-width="1.2" fill="none"/><circle cx="612" cy="136.7" r="2.5" fill="#14161C"/><path d="M610.8 138.9L613.2 138.9Q616 138.9 616 141.7L615.4 146.5L608.6 146.5L608 141.7Q608 138.9 610.8 138.9Z" fill="#14161C"/></g>
-  </svg>
 </div></header>
 <main><div class="in">
   <div id="last" hidden><p id="lastt"></p><button type="button" id="lastgo">Open it</button><button type="button" class="x2" id="lastx">Forget</button></div>
@@ -1382,6 +1404,14 @@ const fromUrl=()=>{const h=location.hash.slice(1);if(/^w[zp]/.test(h))openHash(h
 if(SHORT)$('#privacy').textContent='Your flights stay in this browser until you make a link. A short link keeps a copy of that one wrap-up (name and flights, no photo) for a year so it can open, then it is deleted. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again.';
 count();addEventListener('hashchange',fromUrl);fromUrl();
 $('#ex').addEventListener('click',e=>{e.preventDefault();openHash($('#ex').getAttribute('href').slice(1)).then(ok=>ok&&count('opened-example'))});
+$('#fan').addEventListener('click',()=>$('#ex').click());
+/* the three cards in the hero are drawn live from the example link, so they always show the current card look */
+(async()=>{try{const h=$('#ex').getAttribute('href').slice(1),L=await unhash(h);if(!L)return;await fontsReady;
+  const D=deckFor(stats(L.name,L.Y,L.now),{wing:L.wing}),by=id=>D.find(d=>d.id===id);
+  const pick=[by('records')||D[1],by('intro')||D[0],by('type')||D[D.length-1]];
+  const big=document.createElement('canvas');big.width=W;big.height=H;const bc=big.getContext('2d');
+  [...$('#fan').children].forEach((cv,i)=>{const card=pick[i];if(!card)return;bc.clearRect(0,0,W,H);card.draw(bc,1,{final:true});
+    const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(big,0,0,cv.width,cv.height)})}catch(e){}})();
 (()=>{let L=null;try{L=JSON.parse(localStorage.getItem('season-wrap-last')||'null')}catch(e){}
   if(!L||typeof L.h!=='string')return;$('#lastt').textContent=`Your last wrap-up: ${L.t}`;$('#last').hidden=false;
   $('#lastgo').addEventListener('click',()=>openHash(L.h,false));
