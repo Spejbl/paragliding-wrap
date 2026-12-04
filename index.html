@@ -178,7 +178,7 @@ code{overflow-wrap:anywhere;font-size:14px}
       <li>Add both files above, or drop them on the box.</li>
     </ol>
     <p>Once your wrap-up plays, tap <strong>Share</strong>: a one-minute <strong>video</strong> for a story or a reel, a <strong>carousel</strong> for a post, single cards, or a <strong>link</strong> that opens your story for whoever you send it to. Where your phone allows it, Share opens its share menu with Instagram, Facebook and WhatsApp; otherwise the files are saved and you post them from your gallery. The video has no music, so add a song in Instagram.</p>
-    <p class="small">Your flights stay in this browser: nothing about them is uploaded. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it.</p>
+    <p class="small" id="privacy">Your flights stay in this browser: nothing about them is uploaded. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it.</p>
     <p class="small by">Made by <a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a>: I fly paragliders and make reels about it.</p>
   </section>
 </div></main>
@@ -1401,6 +1401,7 @@ async function makeVideo(onp){
 const canShare=f=>{try{return !!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
 const vfile=()=>new File([vid.blob],vid.name,{type:vid.blob.type});
 const SITE='https://spejbl.github.io/paragliding-wrap/'; /* the public site: links and the share text point here */
+const SHORT='https://paragliding-wrap.pgwrap.workers.dev'; /* the short-link server (tools/xc-wrap/worker); empty = every link carries the flights inside it */
 /* visit counter (GoatCounter: no cookies, nothing kept on the device), on the public site only. What goes out is the page
    or an action name, the referring site and the screen size: never a pilot's name, flights or the #link. */
 const GC='paragliding-wrap',GC_HOST='spejbl.github.io';
@@ -1548,7 +1549,8 @@ function openShare(){if(!held){held=true;heldAt=performance.now()}
     :coarse()?'Each one saves to your phone. Then post it from your gallery in Instagram or Facebook.'
     :'Each one saves to this computer. Post it at instagram.com or facebook.com, or send it to your phone.';
   $('#carsub').textContent=`For a post: pick the slides (all ${deck.length} fit), sized 4:5 for the feed.`;
-  $('#linksub').textContent=inArtifact()&&!SITE?'Opens this story for the people you share this page with. Your flights travel inside the link; nothing is uploaded.'
+  $('#linksub').textContent=SHORT?'A short link that opens this story for anyone you send it to. It is kept for a year, then deleted.'
+    :inArtifact()&&!SITE?'Opens this story for the people you share this page with. Your flights travel inside the link; nothing is uploaded.'
     :'Opens this story for anyone you send it to. Your flights travel inside the link; nothing is uploaded.';
   $('#share').hidden=false;$('#vid').focus()}
 function closeShare(){if(pk)closePick();$('#share').hidden=true;$('#lnk').hidden=true;resume();$('#shareBtn').focus()}
@@ -1600,16 +1602,39 @@ async function unhash(h){if(!/^w[zp][0-9A-Za-z]{8,}$/.test(h))return null;const 
 const pageUrl=()=>SITE||location.href.split('#')[0];
 function setPacked(P,remember){packed=P;linkH='';hashOf(P).then(h=>{if(packed!==P)return;linkH=h;
   if(remember)try{localStorage.setItem('season-wrap-last',JSON.stringify({h,t:`${P.name}, ${P.Y.year}`}))}catch(e){}}).catch(()=>{})}
+/* short links: the wrap-up's long link is kept on the short-link server for a year under a 7-letter id. The preview image
+   is drawn from the deck the link opens (no photo), so an added photo never leaves the browser. */
+let short={P:null,url:''};
+async function previewJpeg(){await fontsReady;const D=deckFor(stat,{wing:packed&&packed.wing}),has=id=>D.some(d=>d.id===id);
+  const mid=['map','records','longest','trip','distance','flights'].filter(has).slice(0,2),ids=['intro',...mid,has('type')?'type':D[D.length-1].id];
+  const g=document.createElement('canvas');g.width=1200;g.height=630;const c=g.getContext('2d');c.fillStyle='#14161C';c.fillRect(0,0,1200,630);
+  ids.forEach((id,n)=>{const k=document.createElement('canvas');k.width=W;k.height=H;D.find(d=>d.id===id).draw(k.getContext('2d'),1,{final:true});
+    const x=12+n*299;c.save();c.beginPath();c.roundRect(x,66,280,498,14);c.clip();c.imageSmoothingQuality='high';c.drawImage(k,x,66,280,498);c.restore()});
+  const b=await new Promise(r=>g.toBlob(r,'image/jpeg',.82));if(!b)return null;const u8=new Uint8Array(await b.arrayBuffer());let s='';
+  for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s)}
+async function shortLink(){const P=packed;if(short.P===P&&short.url)return short.url;
+  let img=null;try{img=await previewJpeg()}catch(e){}
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);
+  try{const r=await fetch(SHORT+'/new',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({h:linkH,n:stat.name,y:stat.year,img}),signal:ctl.signal});
+    const o=await r.json();if(!r.ok||!o.url)throw Error('no link');short={P,url:o.url};count('made-short-link');return o.url}finally{clearTimeout(tm)}}
 $('#link').addEventListener('click',async()=>{
   if(!linkH){try{linkH=await hashOf(packed)}catch(e){toast("The link didn't work out. Try again.");return}}
-  const url=pageUrl().replace(/#.*$/,'')+'#'+linkH;
-  if(phoneShare&&navigator.share){try{await navigator.share({url,title:`${stat.name} · ${stat.year}`,text:`${stat.name}'s ${stat.year} in the air`});return}catch(err){if(err&&err.name==='AbortError')return}}
+  let url=pageUrl().replace(/#.*$/,'')+'#'+linkH,fresh=false;
+  if(SHORT){if(short.P===packed&&short.url)url=short.url;else{const b=$('#link'),sub=$('#linksub'),was=sub.textContent;b.disabled=true;sub.textContent='Making a short link…';
+    try{url=await shortLink();fresh=true}catch(e){}finally{b.disabled=false;sub.textContent=was}}}
+  if(phoneShare&&navigator.share){try{await navigator.share({url,title:`${stat.name} · ${stat.year}`,text:`${stat.name}'s ${stat.year} in the air`});return}catch(err){if(err&&err.name==='AbortError')return;
+    if(fresh&&err&&err.name==='NotAllowedError'){toast('Your short link is ready: tap Link again to share it.',5000);return}}}
   try{await navigator.clipboard.writeText(url);toast('Link copied. Paste it in a message or a post.',4000);return}catch(e){}
   const ta=$('#lnk');ta.value=url;ta.hidden=false;ta.focus();ta.select();toast('Copy the link below.',4000)});
 async function openHash(h,view=true){let L=null;try{L=await unhash(h)}catch(e){L=null}
   if(!L){toast("That link didn't open. It may have been cut short: ask for it again.",5000);return false}
   await fontsReady;stat=stats(L.name,L.Y,L.now);deck=deckFor(stat,{wing:L.wing});viewing=view;setPacked(L,false);openPlayer();return true}
-const fromUrl=()=>{const h=location.hash.slice(1);if(/^w[zp]/.test(h))openHash(h).then(ok=>ok&&count('opened-link'))};
+async function openShort(id){toast('Opening the wrap-up…',4000);let o=null;
+  try{const r=await fetch(SHORT+'/w/'+id);o=r.ok?await r.json():null}catch(e){o=null}
+  if(!o||typeof o.h!=='string'){toast("That link didn't open. It may have expired: ask for a new one.",6000);return}
+  if(await openHash(o.h)){short={P:packed,url:SHORT+'/'+id};count('opened-short-link')}}
+const fromUrl=()=>{const h=location.hash.slice(1);if(/^w[zp]/.test(h))openHash(h).then(ok=>ok&&count('opened-link'));else if(SHORT&&/^s[0-9A-Za-z]{7}$/.test(h))openShort(h.slice(1))};
+if(SHORT)$('#privacy').textContent='Your flights stay in this browser until you make a link. A short link keeps a copy of that one wrap-up (name and flights, no photo) for a year so it can open, then it is deleted. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again.';
 count();addEventListener('hashchange',fromUrl);fromUrl();
 $('#ex').addEventListener('click',e=>{e.preventDefault();openHash($('#ex').getAttribute('href').slice(1)).then(ok=>ok&&count('opened-example'))});
 (()=>{let L=null;try{L=JSON.parse(localStorage.getItem('season-wrap-last')||'null')}catch(e){}
