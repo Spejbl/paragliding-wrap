@@ -462,7 +462,14 @@ function stats(name,Y,now=new Date()){
     geoSites,home,far,records,routed,reach,reachOf,chapters:chapters(fl,tripList),
     swap:(()=>{if(gliders.length<2)return null;const [a,b]=gliders,old=dayNo(a.first)<=dayNo(b.first)?a:b,nw=old===a?b:a;
       return nw.c>=3&&dayNo(old.last)<=dayNo(nw.first)+21&&dayNo(nw.first)-dayNo(fl[0])>14?{from:old,to:nw,at:nw.first}:null})(),
-    tri:fl.filter(f=>/TRIANGLE/.test(f.type||'')).length,learn,learner:!!(learn&&learn.grew),bookTime};
+    top3:[...fl].sort((a,b)=>b.km-a.km).slice(0,3),
+    tri:fl.filter(f=>/TRIANGLE/.test(f.type||'')).length,learn,learner:!!(learn&&learn.grew),bookTime,
+    /* level: 0 first flights (1-3), 1 light, 2 regular, 3 strong, 4 huge. Picks the deck shape and the wording */
+    tier:(()=>{const h=sec!=null?sec/3600:n*.6;return n<=3?0:n<15||h<8?1:h<80&&km<1500?2:h<250&&km<6000?3:4})(),
+    wkend:fl.filter(f=>[0,6].includes(new Date(Date.UTC(f.y,f.mo-1,f.d)).getUTCDay())).length/n,
+    monthsOn:months.filter(v=>v).length,
+    block:(()=>{let b=null;for(let i=0;i<10;i++){const c=months[i]+months[i+1]+months[i+2];if(!b||c>b.c)b={i,c}}return {...b,share:b.c/n}})(),
+    yearDays:ongoing?Math.max(1,Math.round((now-new Date(year,0,1))/864e5)):Math.round((new Date(year+1,0,1)-new Date(year,0,1))/864e5)};
 }
 function persona(s){
   const top=s.sites[0],share=top.c/s.n,pct=x=>Math.round(x*100)+'%';
@@ -476,14 +483,21 @@ function persona(s){
     {k:'The Lap Machine',sc:s.busy.length>=4?s.busy.length/4.5:0,d:['Land, pack, walk up, repeat.','One more flight. Then one more.'],r:`${s.busy.length} flights in one day.`},
     {k:'The Last One Down',sc:s.airLong&&s.airLong.air>=10800?s.airLong.air/14400:0,d:['Everyone else has packed up. You are still up there.','Gravity asked nicely. You said later.'],r:s.airLong?`Longest time up: ${dur(s.airLong.air)}.`:''},
     {k:'The Thermal Hunter',sc:s.gain!=null&&s.gain/s.n>=300?s.gain/s.n/400:0,d:['Every bubble gets a few turns.','You can smell a thermal from launch.'],r:s.gain!=null?`${fi(s.gain)} m climbed, ${fi(s.gain/s.n)} m a flight.`:''},
-    {k:'The Triangle Nerd',sc:s.tri>=3&&s.tri/s.n>=.15?s.tri/s.n*4:0,d:['Out, across and back to where you started. On purpose.','Why land somewhere else when you can come back?'],r:`${s.tri} triangles flown.`}
+    {k:'The Triangle Nerd',sc:s.tri>=3&&s.tri/s.n>=.15?s.tri/s.n*4:0,d:['Out, across and back to where you started. On purpose.','Why land somewhere else when you can come back?'],r:`${s.tri} triangles flown.`},
+    {k:'The Weekend Warrior',sc:s.n>=6&&s.days>=6&&s.wkend>=.7?s.wkend*1.15:0,d:['Monday to Friday is just checking the forecast.','Saturday, Sunday, launch. Repeat.'],r:`${pct(s.wkend)} of flights on a weekend.`},
+    {k:'The Weekday Escapee',sc:s.n>=8&&s.days>=8&&s.wkend<=.12?(1-s.wkend)*1.1:0,d:['Weekends are for crowds. You fly on a Tuesday.','Your boss thinks you are at the dentist. Again.'],r:`${pct(1-s.wkend)} of flights on a weekday.`},
+    {k:'The Year-Rounder',sc:s.monthsOn>=10?(s.monthsOn-9)/2.5:0,d:['Winter, spring, whatever. You flew.','No off-season for you.'],r:`Flights in ${s.monthsOn} of 12 months.`},
+    {k:'The Season Sprinter',sc:s.n>=10&&s.block.share>=.8&&s.monthsOn>=2?s.block.share*1.1:0,d:['Most of your year fit into three months.','When the season was on, so were you.'],r:`${pct(s.block.share)} of flights from ${MONL[s.block.i]} to ${MONL[s.block.i+2]}.`},
+    {k:'The Frequent Flyer',sc:s.n>=150?s.n/200:0,d:['At this point the hill is your office.','You have launched more often than most people go to the gym.'],r:`${s.n} flights, ${s.n>s.yearDays*1.05?'more than one a day':s.n>=s.yearDays*.95?'about one a day':`one every ${nice(s.yearDays/s.n)} days`}.`}
   ].sort((a,b)=>b.sc-a.sc);
   const v=hash(s.name+'|'+s.year+'|type')%2;
   if(s.learner){const L=s.learn,R=s.records,A=R[0],Z=R[R.length-1],r=[`Sled rides: ${L.s1} of the first ${L.h1}, ${L.s2} of the last ${L.h2}.`,
       `Longest flight: ${fk(A.km,1)} km in ${MONL[A.mo-1]}, ${fk(Z.km,1)} km by ${MONL[Z.mo-1]}.`];
     if(s.airLong&&s.first.air&&s.airLong.air>=3*s.first.air)r.push(`Longest time up: from ${dur(s.first.air)} to ${dur(s.airLong.air)}.`);
     return {k:'The Work in Progress',d:['Still learning. You can tell from the numbers.','Fewer sled rides, longer flights. Getting there.'][v],r}}
-  if(!P[0].sc)return {k:'The Fresh Wing',d:['Every logbook starts somewhere. Yours just did.','Small numbers. Big grin, probably.'][v],r:[`${s.n} ${pl(s.n,'flight','flights')} this year.`]};
+  if(s.tier===0)return {k:'The Fresh Wing',d:s.n===1?['One flight. Every logbook starts like this.','One is a lot more than zero.'][v]:['A short logbook. A real one.','Every logbook starts somewhere. Yours just did.'][v],
+    r:[`${s.n} ${pl(s.n,'flight','flights')}, ${s.sec?dur(s.sec)+' in the air':kmTot(s.km)+' km'}.`]};
+  if(!P[0].sc)return {k:'The Fresh Wing',d:['Small numbers. Big grin, probably.','Not many flights. Every one of them yours.'][v],r:[`${s.n} ${pl(s.n,'flight','flights')} this year.`]};
   return {k:P[0].k,d:P[0].d[v],r:P.filter(p=>p.sc).slice(0,3).map(p=>p.r)};
 }
 /* which moments stand out for this pilot: each gets a score, the deck shows the top few */
@@ -491,7 +505,8 @@ const winterGap=g=>{for(let d=dayNo(g.from)+1;d<dayNo(g.to);d+=7){const m=new Da
 function moments(s){
   const M=[],add=(id,sc)=>{if(sc>0)M.push({id,sc:+sc.toFixed(3)})};
   const ratio=s.longest.km/(s.avgKm||1),T=s.trips[0];
-  if(s.n>=2)add('longest',.6+Math.min(.5,Math.max(0,(ratio-1.5)/6)));
+  if(s.n>=4&&s.top3[0].km>=1&&s.top3[0].km-s.top3[2].km>=.1)add('top3',.95+(new Set(s.top3.map(f=>f.site)).size>1?.1:0));
+  else if(s.n>=2)add('longest',.6+Math.min(.5,Math.max(0,(ratio-1.5)/6)));
   if(T)add('trip',.65+Math.min(.4,T.n/20)+(T.ccs.length>1?.05:0));
   if(s.hang)add('hang',.55+Math.min(.4,Math.max(0,(s.hang.air/3600-1.25)/3)));
 
@@ -524,9 +539,23 @@ function plan(s){
     const P=persona(s);
     return {ids,moments:M,chosen:new Set(ids),persona:P,theme:THEME_OF[P.k]||'day'};
   }
-  const core=s.sec?8:7,K=Math.min(5,15-core,M.length),m=M.slice(0,K).reverse().map(x=>x.id);
-  const ids=['intro','flights',s.sec&&'airtime','distance',m[0],'months',m[1],'launches',...m.slice(2),'type','outro'].filter(Boolean);
   const P=persona(s);
+  if(s.tier===0){
+    /* first flights: every flight gets its own line on one card; the totals are on the outro */
+    const ids=['intro','logbook',M.some(x=>x.id==='map')&&'map','type','outro'].filter(Boolean);
+    return {ids,moments:M,chosen:new Set(ids),persona:P,theme:'dawn'};
+  }
+  if(s.tier===1){
+    /* a light year: one card for the totals (flights, time, km), then the moments */
+    const m=M.filter(x=>!['shortest','routes'].includes(x.id)).slice(0,4).reverse().map(x=>x.id);
+    const ids=['intro','flights',m[0],'months',m[1],'launches',...m.slice(2),'type','outro'].filter(Boolean);
+    return {ids,moments:M,chosen:new Set(m),persona:P,theme:THEME_OF[P.k]||'day'};
+  }
+  const core=s.sec?8:7,K=Math.min(5,15-core,M.length),m=M.slice(0,K).reverse().map(x=>x.id);
+  /* the totals in the order of the pilot type: distance first for XC pilots, time first for the ones who stay up */
+  const lead={'The XC Hunter':'distance','The Triangle Nerd':'distance','The Globetrotter':'distance','The Last One Down':'airtime','The Thermal Hunter':'airtime'}[P.k];
+  const tot=['flights',s.sec&&'airtime','distance'].filter(Boolean);if(lead&&tot.includes(lead))tot.sort((a,b)=>(b===lead)-(a===lead));
+  const ids=['intro',...tot,m[0],'months',m[1],'launches',...m.slice(2),'type','outro'].filter(Boolean);
   return {ids,moments:M,chosen:new Set(m),persona:P,theme:THEME_OF[P.k]||'day'};
 }
 /* a wrap-up as a link: the year's flights as compact JSON (deflated by the page), letters and digits only,
@@ -719,6 +748,8 @@ const K=s=>({s,z:58,w:700,col:INK}),M=s=>({s,z:56,w:800,col:INK,gap:38}),L1=s=>(
 function deckFor(s,opt={}){
   const PL=plan(s),P=PL.persona,has=id=>PL.chosen.has(id),key=s.name+'|'+s.year+'|';
   const pick=(k,a)=>{a=a.filter(Boolean);return a[hash(key+k)%a.length]};
+  /* lines by level: [first flights, light, regular, strong, huge] (a missing level uses the one below it, or above) */
+  const TL=s.tier,byT=(k,A)=>{let i=Math.min(TL,A.length-1);while(i>0&&!A[i])i--;while(!A[i])i++;return pick(k,A[i])};
   const range=s.ongoing?`1 Jan ${s.year} to today`:`Jan to Dec ${s.year}`,photo=opt.photo||null;
   const wcol=opt.wing&&/^#[0-9a-f]{6}$/i.test(opt.wing)?opt.wing:INK;
   const B={};
@@ -729,7 +760,8 @@ function deckFor(s,opt={}){
       ...fx.map(([s0,q],i)=>({...(q==='sub'?S1(s0):L1(s0)),opt:i>0})),...hi.map(([s0])=>D(s0))])}};
 
   card('intro',(c,t,p,st,C)=>{
-    const tail=s.ongoing?pick('so',['so far.','so far. Still flyable.']):pick('done',['is wrapped.','in the air.']);
+    const tail=s.ongoing?byT('so',[['so far. Off the ground.','so far. It has begun.'],['so far.','so far. Still flyable.'],null,['so far. And counting.','so far. Still flyable.'],['so far. Barely on the ground.','so far. And counting.']])
+      :byT('done',[['is where it started.','in the air. Just about.'],['in the air.','had its moments.','is wrapped.'],['is wrapped.','in the air.'],['was a big one.','is wrapped.'],['was a lot of flying.','barely touched the ground.']]);
     const L=[{s:'Your year',z:76,w:800,col:INK},NUM(String(s.year),'',C.var==='photo'?230:360),{s:tail,z:64,w:800,col:INK,gap:34},
       {s:`${range} · ${s.n} ${pl(s.n,'flight','flights')}`,z:40,w:600,col:SUB,gap:50}];
     if(C.var==='photo'){
@@ -743,9 +775,14 @@ function deckFor(s,opt={}){
 
   {
     const fq=pick('fq',s.n<=5?['Quality over quantity.','Every one of them counts.']:s.n<=20?['A proper season.','Enough to need a logbook.']
-      :s.n<=60?['Your harness barely had time to dry.','That is a lot of packing up.']:['Do you even have a day job?','Your car knows the way to launch by itself.']);
-    stat('flights',{kick:'You launched',big:k=>String(Math.round(s.n*k)),unit:'',after:`${pl(s.n,'time','times')}, on ${s.days} flying ${pl(s.days,'day','days')}.`,
-      lines:[[fq,'hi'],
+      :s.n<=60?['Your harness barely had time to dry.','That is a lot of packing up.']:s.n<=150?['Do you even have a day job?','Your car knows the way to launch by itself.']
+      :['Do you even have a day job?','Your car knows the way to launch by itself.','At some point this stopped being a hobby.']);
+    /* a light year keeps its totals on this one card */
+    const tot=TL<=1&&[[s.sec?`${dur(s.sec)} in the air, ${kmTot(s.km)} km in total.`:`${kmTot(s.km)} km in total.`,'ink'],[`Average flight: ${s.sec?dur(s.sec/s.n)+', ':''}${fk(s.avgKm,1)} km.`,'sub']];
+    const pace=TL>=2&&[s.n>s.yearDays*1.05?'More than one flight a day, on average.':s.n>=s.yearDays*.95?'About one flight a day, on average.':`A flight every ${nice(s.yearDays/s.n)} days${s.ongoing?' so far':''}, on average.`,'ink'];
+    stat('flights',{kick:byT('flK',[null,['You got off the ground','You launched'],['You launched','You took off'],['You launched','You clipped in'],['You clipped in','You launched','You ran off a hill']]),
+      big:k=>String(Math.round(s.n*k)),unit:'',after:`${pl(s.n,'time','times')}, on ${s.days} flying ${pl(s.days,'day','days')}.`,
+      lines:[[fq,'hi'],...(tot||[]),pace,
         s.busy.length>=2&&!has('lap')&&[`Most in one day: ${s.busy.length}, at ${s.busy[0].site} on ${dS(s.busy[0])}.`,'ink'],
         s.streak>=2&&!has('streak')&&[`Longest streak: ${s.streak} days in a row.`,'ink']],
       say:`You launched ${s.n} ${pl(s.n,'time','times')} on ${s.days} flying ${pl(s.days,'day','days')}.`});
@@ -753,11 +790,15 @@ function deckFor(s,opt={}){
 
   if(s.sec){
     const d=s.sec/86400,h=s.sec/3600,AL=s.airLong;
-    const cmp=pick('air',h>=24?['More than a full day off the ground.',d>=1.5&&`${fk(d,1)} days with no ground under your feet.`]
+    const cmp=pick('air',d>=30?[`${nice(d)} days in the air. That's ${nice(d/30.4)} months.`,'More than a month with no ground under your feet.']
+      :d>=7?['More than a week off the ground.',`${fk(d,1)} days with no ground under your feet.`]
+      :h>=24?['More than a full day off the ground.',d>=1.5&&`${fk(d,1)} days with no ground under your feet.`]
       :h>=10?['A full working day, spent in the sky.','Longer than a flight across the Atlantic.']
       :h>=2?['Longer than most films. Better view, too.',h>=3&&`About ${Math.round(h/1.5)} football matches, without the extra time.`]
       :['Short, but every minute up there counts.','Not long. Long enough to want more.']);
-    stat('airtime',{kick:'You spent',big:k=>{const m=Math.round(s.sec/60*k);return `${Math.floor(m/60)}h ${pad(m%60)}m`},unit:'',after:'in the air.',
+    const short=s.sec<3600;
+    stat('airtime',{kick:byT('airK',[null,['You spent'],['You spent','You logged'],['You spent','You logged'],['You spent','You logged','You lived']]),
+      big:k=>{const m=Math.round(s.sec/60*k);return short?String(Math.max(1,m)):`${Math.floor(m/60)}h ${pad(m%60)}m`},unit:short?'min':'',after:'in the air.',
       lines:[[cmp,'hi'],AL&&s.n>1&&!(has('hang')&&s.hang===AL)&&[`Longest: ${dur(AL.air)}, ${AL.site}, ${dS(AL)}.`,'ink'],[`About ${dur(s.sec/s.n)} per flight.`,'sub']],
       say:`You spent ${dur(s.sec)} in the air.${AL&&s.n>1?` Longest flight: ${dur(AL.air)}.`:''}`});
   }
@@ -778,7 +819,7 @@ function deckFor(s,opt={}){
     const fit=YARD.map(([d,k])=>({k,r:s.km/d})).filter(o=>o.r>=.3&&o.r<=10),good=fit.filter(o=>o.r>=.8);
     const line=s.km<1?'Every metre counts.':pick('dist',(good.length?good:fit).map(o=>say(o.k,o.r)).concat(fit.length?[]:s.km<100?[`That's ${Math.max(1,Math.round(s.km/42.195*100))}% of a marathon. Without the running.`]:[`That's ${nice(s.km/40075)} times around the Earth.`]));
     const tr=s.track&&s.track>s.km*1.2?s.track:null;
-    stat('distance',{kick:'You flew',big:k=>kmTot(s.km*k),unit:'km',after:'in total.',
+    stat('distance',{kick:byT('diK',[null,['You flew'],['You flew','You covered'],['You flew','You covered','Your wing travelled'],['You flew','You covered','Your wing travelled']]),big:k=>kmTot(s.km*k),unit:'km',after:'in total.',
       lines:[[line,'hi'],tr&&[`Counting every turn, your GPS track is ${kmTot(tr)} km.`,'ink'],[`Average flight: ${fk(s.avgKm,1)} km.`,'sub']],
       say:`You flew ${kmTot(s.km)} km.${tr?` Your GPS track: ${kmTot(tr)} km.`:''}`});
   }
@@ -797,7 +838,10 @@ function deckFor(s,opt={}){
     const zl=zero?pick('zero',[`${zero} ${pl(zero,'month','months')} on the ground.`,`${zero} ${pl(zero,'month','months')} of checking the forecast.`])
       :s.months.every(v=>v)?pick('zero',['Not one month on the ground.','You flew in every single month.']):pick('zero',['Not one month on the ground so far.','No month on the ground yet.']);
     const nx=s.months.map((v,i)=>[v,i]).filter(([v,i])=>v&&i!==pk).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,2);
-    card('months',(c,t)=>stack(c,t,[K('Your busiest month'),{title:true,s:MONL[pk],z:250,col:ACC,gap:46},M(`${mx} ${pl(mx,'flight','flights')}.`),
+    const on=s.months.map((v,i)=>[v,i]).filter(([v])=>v).map(([,i])=>i);
+    if(mx<=1)card('months',(c,t)=>stack(c,t,[K(on.length>1?'You flew in':'You flew in one month'),{title:true,s:on.length>3?on.map(i=>MON[i]).join(', '):on.map(i=>MONL[i]).join(on.length===2?' & ':', '),z:on.length>2?160:210,col:ACC,gap:46},
+      M(on.length>1?'One flight each.':pick('oneM',['That was the one.','One month, one flight.'])),D(zl)]),`You flew in ${on.map(i=>MONL[i]).join(', ')}.`);
+    else card('months',(c,t)=>stack(c,t,[K('Your busiest month'),{title:true,s:MONL[pk],z:250,col:ACC,gap:46},M(`${mx} ${pl(mx,'flight','flights')}.`),
       nx.length&&L1(`Then ${nx.map(([v,i])=>`${MONL[i]} with ${v}`).join(' and ')}.`),D(zl)]),
       `Your busiest month had ${mx} ${pl(mx,'flight','flights')}.`);
   }
@@ -862,7 +906,7 @@ function deckFor(s,opt={}){
     const L=s.longest,ratio=L.km/s.avgKm;
     const ptsLine=L.pts&&L.type&&L.type!=='FREE_FLIGHT'&&RT[L.type]?`${fk(L.pts,2)} points, flown as ${RT[L.type]}.`:L.pts&&L.pts>L.km*1.05?`${fk(L.pts,2)} points with the triangle bonus.`:'';
     const rl=ratio>=1.5?pick('ratio',[`${nice(ratio)}× your average flight.`,`Your average flight was ${fk(s.avgKm,1)} km. This one wasn't.`]):'';
-    stat('longest',{kick:pick('bigT',['Your big one','The flight of the year','Your best day out']),big:k=>fk(L.km*k,2),unit:'km',after:place(L),
+    stat('longest',{kick:byT('bigT',[null,['Your longest','Your best one'],['Your big one','The flight of the year','Your best day out'],null,['The big one','The flight of the year','Your best day out']]),big:k=>fk(L.km*k,2),unit:'km',after:place(L),
       lines:[[`${dY(L)}, launched ${hm(L)}${L.air?` · ${dur(L.air)} up`:''}`,'sub'],ptsLine&&[ptsLine,'ink'],rl&&[rl,'hi']],
       say:`Your longest flight: ${fk(L.km,2)} km from ${L.site}.${ptsLine?' '+ptsLine:''}`});
   }
@@ -976,11 +1020,35 @@ function deckFor(s,opt={}){
       :`First flight ${dS(A)} at ${A.site}, ${s.ongoing?'latest':'last'} ${dS(Z)} at ${Z.site}.`);
   }
 
+  /* the three longest flights, each with its launch and country flag (emoji; Windows shows the letters) */
+  if(s.n>=4){
+    const flag=cc=>/^[A-Z]{2}$/.test(cc||'')?String.fromCodePoint(...[...cc].map(ch=>0x1F1A5+ch.charCodeAt(0))):'';
+    const T3=s.top3;
+    card('top3',(c,t)=>stack(c,t,[K(byT('t3T',[null,['Your 3 best flights','Your top 3'],['Your top 3 flights','The podium'],null,['The podium','Your top 3 flights']])),
+      ...T3.flatMap((f,i)=>[{...LAB(`${i+1} · ${dS(f)}`),gap:i?50:40},{...NUM(fk(f.km,1),'km',i?130:170,i?INK:ACC),gap:12},
+        {...L1(`${flag(f.cc)} ${f.site}`.trim()),gap:24},{...S1(`${f.cc?region(f.cc):''}${f.cc&&f.air!=null?' · ':''}${f.air!=null?dur(f.air)+' up':''}`),gap:8,opt:true}]),
+      T3[0].km>=3*Math.max(T3[1].km,.1)&&{...D(pick('t3J',['Number one was in a league of its own.','Then a big gap to number two.'])),opt:true}],{minK:.6}),
+      `Your top 3 flights: ${T3.map(f=>`${fk(f.km,1)} km from ${f.site}`).join(', ')}.`);
+  }
+
+  /* first flights: the whole logbook on one card */
+  if(s.n<=3){
+    const fl=[s.first,...(s.n===3?[s.longest===s.first||s.longest===s.last?s.shortest:s.longest]:[]),...(s.n>1?[s.last]:[])].sort((a,b)=>dayNo(a)-dayNo(b)||a.hh*60+a.mi-b.hh*60-b.mi);
+    const one=f=>[f.air!=null?dur(f.air)+' up':null,`${f.km<1?Math.round(f.km*1000)+' m':fk(f.km,1)+' km'}`].filter(Boolean).join(' · ');
+    card('logbook',(c,t)=>stack(c,t,[K(s.n===1?pick('lbT',['The one flight','Your flight of the year']):pick('lbT',['Every flight of the year','Your whole logbook'])),
+      ...(s.n===1?[{title:true,s:s.first.site,z:180,col:ACC,gap:46},M(`${dY(s.first)}, launched ${hm(s.first)}.`),L1(one(s.first))]
+        :fl.flatMap((f,i)=>[{...LAB(`${dS(f)} · ${hm(f)}`),gap:i?48:40},{title:true,s:f.site,z:96,col:i?INK:ACC,gap:12},{...S1(one(f)),gap:10}])),
+      D(s.n===1?pick('lbJ',['Every logbook starts with one line.','One is a lot more than zero.']):pick('lbJ',['A short logbook. Every line yours.','Few flights. All remembered.']))]),
+      s.n===1?`Your one flight: ${s.first.site}, ${dS(s.first)}.`:`Your ${s.n} flights: ${fl.map(f=>`${f.site} on ${dS(f)}`).join(', ')}.`);
+  }
+
   card('type',(c,t,p)=>stack(c,t,[K('Your pilot type'),{pill:true,s:P.k,z:70,col:p.top,bg:INK,gap:44},{...M(P.d),gap:48},
     ...P.r.map((r,i)=>({...S1(r),opt:i>0,gap:i?14:32}))]),`Your pilot type: ${P.k}.`);
 
   {
-    const bye=pick('bye',['See you on launch.','Same hill next year?','Next year: further.','Keep the wing dry. See you up there.']);
+    const bye=byT('bye',[['Plenty more where that came from.','Next year: more of this.','The logbook has room.'],['See you on launch.','Same hill next year?','Next year: more airtime.'],
+      ['See you on launch.','Same hill next year?','Next year: further.','Keep the wing dry. See you up there.'],['Next year: further.','See you up there.','Keep the wing dry. See you up there.'],
+      ['Hard to top. Try anyway.','See you up there. Obviously.','Rest day? Maybe in January.']]);
     const rows=[[String(s.n),pl(s.n,'flight','flights')],s.sec?upT(s.sec):[String(s.days),pl(s.days,'flying day','flying days')],
       [kmTot(s.km),'km'],[String(s.sites.length),pl(s.sites.length,'launch','launches')]];
     card('outro',(c,t)=>{
