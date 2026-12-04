@@ -1025,7 +1025,7 @@ function deckFor(s,opt={}){
     const flag=cc=>/^[A-Z]{2}$/.test(cc||'')?String.fromCodePoint(...[...cc].map(ch=>0x1F1A5+ch.charCodeAt(0))):'';
     const T3=s.top3;
     card('top3',(c,t)=>stack(c,t,[K(byT('t3T',[null,['Your 3 best flights','Your top 3'],['Your top 3 flights','The podium'],null,['The podium','Your top 3 flights']])),
-      ...T3.flatMap((f,i)=>[{...LAB(`${i+1} · ${dS(f)}`),gap:i?50:40},{...NUM(fk(f.km,1),'km',i?130:170,i?INK:ACC),gap:12},
+      ...T3.flatMap((f,i)=>[{...LAB(dY(f)),gap:i?50:40},{...NUM(fk(f.km,1),'km',i?130:170,i?INK:ACC),gap:12},
         {...L1(`${flag(f.cc)} ${f.site}`.trim()),gap:24},{...S1(`${f.cc?region(f.cc):''}${f.cc&&f.air!=null?' · ':''}${f.air!=null?dur(f.air)+' up':''}`),gap:8,opt:true}]),
       T3[0].km>=3*Math.max(T3[1].km,.1)&&{...D(pick('t3J',['Number one was in a league of its own.','Then a big gap to number two.'])),opt:true}],{minK:.6}),
       `Your top 3 flights: ${T3.map(f=>`${fk(f.km,1)} km from ${f.site}`).join(', ')}.`);
