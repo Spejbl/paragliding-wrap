@@ -121,7 +121,7 @@ code{overflow-wrap:anywhere;font-size:14px}
 #share .btn:disabled{opacity:.55;cursor:progress}
 #share h2{margin:0;font:900 22px/1.1 Archivo,"Helvetica Neue",Arial,sans-serif}
 .shnote{margin:0 0 4px;font-size:14px;line-height:1.4;color:#4a4f5c}
-.shnote.tag{margin:4px 0 0;text-align:center}.shnote a{color:#14161C;font-weight:800}
+.shnote a{color:#14161C;font-weight:800}
 .opt2{display:grid;gap:2px;text-align:left;min-height:56px;padding:10px 14px;border-radius:14px;border:2px solid #e3e5ea;background:#fff;color:#14161C;font:15px/1.35 Archivo,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .opt2 b{font:800 17px/1.2 Archivo,"Helvetica Neue",Arial,sans-serif}
 .opt2 span{font-size:14px;color:#4a4f5c}
@@ -204,7 +204,7 @@ code{overflow-wrap:anywhere;font-size:14px}
   <section class="how">
     <h2>Sharing it</h2>
     <p>Once your wrap-up plays, tap <strong>Share</strong>: a one-minute <strong>video</strong> for a story or a reel, a <strong>carousel</strong> for a post, single cards, or a <strong>link</strong> that opens your story for whoever you send it to. Where your phone allows it, Share opens its share menu with Instagram, Facebook and WhatsApp; otherwise the files are saved and you post them from your gallery. The video has no music, so add a song in Instagram.</p>
-    <p class="small" id="privacy">Your flights stay in this browser: nothing about them is uploaded. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it.</p>
+    <p class="small" id="privacy">Your flights stay in this browser. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again. Only if you make a link are that year's flights, the name and a preview of four cards (no photo) stored on the link server, for a year, so the link can open it.</p>
     <p class="small by"><a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a></p>
   </section>
 </div></main>
@@ -228,7 +228,6 @@ code{overflow-wrap:anywhere;font-size:14px}
     <button class="opt2" id="saveAll" type="button"><b>All story cards</b><span>Every card as an image, in one .zip.</span></button>
     <button class="opt2" id="link" type="button"><b>Link</b><span id="linksub">Opens this story for anyone. Your flights travel inside the link; nothing is uploaded.</span></button>
     <textarea id="lnk" readonly hidden aria-label="Link to this wrap-up"></textarea>
-    <p class="shnote tag">Posting it? Tag <a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a>.</p>
     <button class="btn" id="shx" type="button">Done</button>
     </div>
     <div id="pick" hidden>
@@ -1252,6 +1251,9 @@ const shareText=()=>`${stat.name}'s ${stat.year} in the air${SITE?` · make your
 let phoneShare=false,viewing=false,packed=null,linkH='';
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,withText=o=>IOS?{}:o;
+/* Chrome on Android hands at most 10 files to the share menu; Instagram's and Facebook's own browsers share no files at all */
+const ANDROID=/Android/i.test(navigator.userAgent),INAPP=/Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(navigator.userAgent);
+const shareCap=()=>phoneShare&&ANDROID?10:MAXC;
 const canShareAll=fs=>{try{return !!(navigator.canShare&&navigator.canShare({files:fs}))}catch(e){return false}};
 
 /* player */
@@ -1384,10 +1386,11 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();refresh();const S
 
 /* share panel */
 function openShare(){if(!held){held=true;heldAt=performance.now()}
-  $('#shnote').textContent=phoneShare?'Each one opens your share menu: pick Instagram, Facebook or WhatsApp.'
+  $('#shnote').textContent=!phoneShare&&INAPP?'Instagram\'s own browser can only save files. To share straight to Instagram, tap ⋯ (top right), Open in browser, and share from there.'
+    :phoneShare?'Each one opens your share menu: pick Instagram, Facebook or WhatsApp.'
     :coarse()?'Each one saves to your phone. Then post it from your gallery in Instagram or Facebook.'
     :'Each one saves to this computer. Post it at instagram.com or facebook.com, or send it to your phone.';
-  $('#carsub').textContent=`For a post: pick the slides (all ${deck.length} fit), sized 4:5 for the feed.`;
+  $('#carsub').textContent=deck.length>shareCap()?`For a post: pick up to ${shareCap()} slides, sized 4:5 for the feed.`:`For a post: pick the slides (all ${deck.length} fit), sized 4:5 for the feed.`;
   $('#linksub').textContent=SHORT?'A short link that opens this story for anyone you send it to. It is kept for a year, then deleted.'
     :inArtifact()&&!SITE?'Opens this story for the people you share this page with. Your flights travel inside the link; nothing is uploaded.'
     :'Opens this story for anyone you send it to. Your flights travel inside the link; nothing is uploaded.';
@@ -1407,16 +1410,18 @@ const jpgOf=k=>new Promise(r=>k.toBlob(r,'image/jpeg',.92));
 const MAXC=20;let pk=null;
 function pickN(){const on=pk.sel.filter(Boolean).length;let n=0;
   pk.btns.forEach((b,i)=>{b.setAttribute('aria-pressed',String(pk.sel[i]));b.lastChild.textContent=pk.sel[i]?++n:''});
-  $('#pkn').textContent=`${on} of ${deck.length} picked`;$('#pkall').textContent=on===pk.sel.length?'Clear all':'Select all';
+  $('#pkn').textContent=`${on} of ${deck.length} picked`;$('#pkall').textContent=on>=Math.min(shareCap(),pk.sel.length)?'Clear all':shareCap()<pk.sel.length?`Select ${shareCap()}`:'Select all';
   const go=$('#pkgo');go.disabled=!on||!pk.ready;go.textContent=!pk.ready?'Preparing slides…':!on?'Pick at least one':`${phoneShare?'Share':'Save'} ${on} ${pl(on,'slide','slides')}`}
-async function openPick(){const D=deck,me=pk={sel:D.map((_,i)=>i<MAXC),files:[],btns:[],ready:false};
+async function openPick(){const D=deck,cap=shareCap(),me=pk={sel:D.map((_,i)=>i<cap),files:[],btns:[],ready:false};
   $('#opts').hidden=true;$('#pick').hidden=false;$('#share').setAttribute('aria-labelledby','pkh');
-  $('#pknote').textContent=phoneShare?'All are ticked: tap a slide to leave it out. Then Share, pick Instagram and Feed: they open as one carousel post, in this order.'
+  $('#pknote').textContent=phoneShare&&D.length>cap?`Your phone shares up to ${cap} images at once, so the first ${cap} are ticked: tap to swap any. Then Share, pick Instagram and Feed: they open as one carousel post, in this order.`
+    :phoneShare?'All are ticked: tap a slide to leave it out. Then Share, pick Instagram and Feed: they open as one carousel post, in this order.'
+    :INAPP?'Instagram\'s own browser can only save them as a .zip. To share them straight into one carousel post, tap ⋯ (top right), Open in browser, and pick them there.'
     :'All are ticked: tap a slide to leave it out. They save as a .zip, numbered in this order. Post them from your phone or at instagram.com.';
   const g=$('#pkgrid');g.textContent='';
   me.btns=D.map((c,i)=>{const b=document.createElement('button'),k=document.createElement('canvas'),n=document.createElement('span');
     b.type='button';b.className='th';b.setAttribute('aria-label',`Slide ${i+1}: ${c.say}`);k.width=216;k.height=270;n.className='n';n.setAttribute('aria-hidden','true');b.append(k,n);
-    b.addEventListener('click',()=>{if(!me.sel[i]&&me.sel.filter(Boolean).length>=MAXC){toast(`Instagram takes up to ${MAXC} slides.`);return}me.sel[i]=!me.sel[i];pickN()});
+    b.addEventListener('click',()=>{if(!me.sel[i]&&me.sel.filter(Boolean).length>=cap){toast(cap<MAXC?`Your phone shares up to ${cap} at once: untick one first.`:`Instagram takes up to ${MAXC} slides.`);return}me.sel[i]=!me.sel[i];pickN()});
     g.append(b);return b});
   pickN();me.btns[0].focus();
   for(let i=0;i<D.length;i++){const s=slide(i);me.btns[i].firstChild.getContext('2d').drawImage(s,0,0,216,270);
@@ -1425,11 +1430,13 @@ async function openPick(){const D=deck,me=pk={sel:D.map((_,i)=>i<MAXC),files:[],
 function closePick(){pk=null;$('#pick').hidden=true;$('#opts').hidden=false;$('#share').setAttribute('aria-labelledby','shh')}
 $('#car').addEventListener('click',()=>openPick());
 $('#pkback').addEventListener('click',()=>{closePick();$('#car').focus()});
-$('#pkall').addEventListener('click',()=>{const all=pk.sel.every(Boolean);pk.sel=pk.sel.map((_,i)=>!all&&i<MAXC);pickN()});
+$('#pkall').addEventListener('click',()=>{const cap=shareCap(),on=pk.sel.filter(Boolean).length,full=on>=Math.min(cap,pk.sel.length);pk.sel=pk.sel.map((_,i)=>!full&&i<cap);pickN()});
 $('#pkgo').addEventListener('click',async e=>{const btn=e.currentTarget,fs=pk.files.filter((f,i)=>pk.sel[i]);if(!fs.length)return;btn.disabled=true;count('saved-carousel');
-  try{if(phoneShare&&canShareAll(fs)){try{await navigator.share({files:fs});return}catch(err){if(err&&err.name==='AbortError')return}}
+  let why='';
+  try{if(phoneShare){if(!canShareAll(fs))why='The share menu won\'t take these slides';
+      else try{await navigator.share({files:fs});return}catch(err){if(err&&err.name==='AbortError')return;why=`The share menu refused them (${err&&err.name||'error'})`;console.warn('Paragliding Wrap carousel share:',err)}}
     const z=zip(await Promise.all(fs.map(async f=>({name:f.name,data:new Uint8Array(await f.arrayBuffer())}))));
-    if(await deliver(`${base()}-carousel.zip`,z,false))setTimeout(()=>toast(`${fs.length} ${pl(fs.length,'slide','slides')} saved. In Instagram or Facebook: new post, pick them in order.`,5000),900)}
+    if(await deliver(`${base()}-carousel.zip`,z,false))setTimeout(()=>toast(`${why?why+', so they':`${fs.length} ${pl(fs.length,'slide','slides')}`} saved as a .zip. In Instagram or Facebook: new post, pick them in order.`,why?7000:5000),900)}
   finally{btn.disabled=false}});
 
 /* link: the year's flights packed into the #hash; the last one is also remembered on this device */
