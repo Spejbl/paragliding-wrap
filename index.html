@@ -768,7 +768,7 @@ function deckFor(s,opt={}){
   const tq=p=>contrast(p.ink,p.acc)>=contrast(p.bg,p.acc)?p.ink:p.bg;
 
   card('intro',(c,t,p,st,C)=>{
-    const W1=wc(p,p.ink),tail=s.ongoing?pick('so',['so far.','so far. Not bad.']):pick('done',['is wrapped.','in the air.']);
+    const W1=wc(p,p.ink),tail=s.ongoing?pick('so',['so far.','so far. Still flyable.']):pick('done',['is wrapped.','in the air.']);
     if(C.var==='photo'){
       const a=seg(t,0,.6);c.save();c.globalAlpha*=a;c.translate(540,770);c.rotate(-.05-.06*(1-a));const k=1.08-.08*a;c.scale(k,k);
       c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=44;c.shadowOffsetY=18;c.fillStyle='#FBFAF6';c.fillRect(-370,-430,740,850);c.shadowColor='transparent';
