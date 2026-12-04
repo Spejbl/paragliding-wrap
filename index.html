@@ -82,8 +82,9 @@ fieldset{border:0;margin:0 0 22px;padding:0}
 .go{min-height:56px;padding:0 30px;border:0;border-radius:999px;background:var(--acc);color:var(--dark);box-shadow:0 8px 24px rgba(6,10,40,.28);font:800 18px Archivo,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .go:disabled{background:rgba(255,255,255,.18);color:rgba(255,255,255,.7);box-shadow:none;cursor:not-allowed}
 .how{margin-top:48px;border-top:1px solid var(--line);padding-top:28px}
-.how h2{font-size:24px;line-height:1.2;margin:0 0 10px}
-.how ol{padding-left:1.3em;margin:0 0 14px}.how li{margin-bottom:8px}
+.steps{margin:0 0 30px;padding:20px 22px 8px;border-radius:16px;background:rgba(255,255,255,.1)}
+.steps h2,.how h2{font-size:24px;line-height:1.2;margin:0 0 10px}
+.steps ol{padding-left:1.3em;margin:0 0 14px}.steps li{margin-bottom:8px}
 .small{color:var(--soft);font-size:14px}
 code{overflow-wrap:anywhere;font-size:14px}
 #player{position:fixed;inset:0;z-index:10;background:#0b0c10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
@@ -161,6 +162,15 @@ code{overflow-wrap:anywhere;font-size:14px}
 </div></header>
 <main><div class="in">
   <div id="last" hidden><p id="lastt"></p><button type="button" id="lastgo">Open it</button><button type="button" class="x2" id="lastx">Forget</button></div>
+  <section class="steps" aria-labelledby="howh">
+    <h2 id="howh">How to get your flights</h2>
+    <ol>
+      <li>Sign in on <a href="https://www.xcontest.org">xcontest.org</a> and open the list of your flights for a season (the one where you can edit them).</li>
+      <li>Under the list, click <strong>Export: JSON</strong>. It saves the whole season as one file, all pages of the list included.</li>
+      <li>A calendar year spans two XContest seasons, because they run October to September. For all of 2026, export season 2026 and season 2027.</li>
+      <li>Add both files below, or drop them on the box.</li>
+    </ol>
+  </section>
   <form id="f" novalidate>
     <div class="f">
       <label for="nm">Your name</label>
@@ -192,16 +202,10 @@ code{overflow-wrap:anywhere;font-size:14px}
     <button class="go" id="go" type="submit" disabled>Play my wrap-up</button>
   </form>
   <section class="how">
-    <h2>How to get your flights</h2>
-    <ol>
-      <li>Sign in on <a href="https://www.xcontest.org">xcontest.org</a> and open the list of your flights for a season (the one where you can edit them).</li>
-      <li>Under the list, click <strong>Export: JSON</strong>. It saves the whole season as one file, all pages of the list included.</li>
-      <li>A calendar year spans two XContest seasons, because they run October to September. For all of 2026, export season 2026 and season 2027.</li>
-      <li>Add both files above, or drop them on the box.</li>
-    </ol>
+    <h2>Sharing it</h2>
     <p>Once your wrap-up plays, tap <strong>Share</strong>: a one-minute <strong>video</strong> for a story or a reel, a <strong>carousel</strong> for a post, single cards, or a <strong>link</strong> that opens your story for whoever you send it to. Where your phone allows it, Share opens its share menu with Instagram, Facebook and WhatsApp; otherwise the files are saved and you post them from your gallery. The video has no music, so add a song in Instagram.</p>
     <p class="small" id="privacy">Your flights stay in this browser: nothing about them is uploaded. The site only counts visits, with no cookies. Your last wrap-up is remembered on this device so you can open it again; a link you send carries the flights inside it.</p>
-    <p class="small by">Made by <a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a>: I fly paragliders and make reels about it.</p>
+    <p class="small by"><a href="https://www.instagram.com/krystof.viktora/" target="_blank" rel="noopener">@krystof.viktora</a></p>
   </section>
 </div></main>
 
