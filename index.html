@@ -81,7 +81,7 @@ code{overflow-wrap:anywhere;font-size:14px}
 #vid:disabled{opacity:.85;cursor:progress}
 #sheet{position:fixed;inset:0;z-index:20;background:rgba(11,12,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;color:#fff;text-align:center}
 #sheet img{max-height:calc(100vh - 160px);max-width:100%;border-radius:12px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#fff;color:#14161C;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;max-width:min(460px,calc(100vw - 24px));box-sizing:border-box;z-index:30;background:#fff;color:#14161C;font-weight:700;line-height:1.35;text-align:center;padding:12px 18px;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 #toast[hidden]{display:none}
 #share{position:fixed;inset:0;z-index:15;background:rgba(11,12,16,.78);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 #share[hidden]{display:none}
@@ -1084,28 +1084,39 @@ async function encodeMp4(onp){
   for(const codec of ['avc1.640028','avc1.4d0028','avc1.420028'])for(const extra of [{bitrateMode:'variable',latencyMode:'realtime'},{latencyMode:'realtime'},{}]){
     const cfg={codec,width:W,height:H,bitrate:4e6,framerate:FPS,avc:{format:'avc'},...extra};
     try{if(!(await VideoEncoder.isConfigSupported(cfg)).supported){vlog.push(codec+' '+JSON.stringify(extra)+': unsupported');continue}}catch(e){vlog.push(codec+': '+e.message);continue}
+    /* try each setting on a few frames first, so a bad one fails in a second instead of after a whole 0-100% run */
+    try{if(!await encodeWith(cfg,null,12)){vlog.push(codec+' '+JSON.stringify(extra)+': unusable test');continue}}catch(e){vlog.push(codec+' '+JSON.stringify(extra)+': '+(e&&e.message||e));continue}
     try{const b=await encodeWith(cfg,onp);if(b)return b;vlog.push(codec+' '+JSON.stringify(extra)+': unusable output')}catch(e){vlog.push(codec+' '+JSON.stringify(extra)+': '+(e&&e.message||e))}
+    return null; /* the test passed but the full run failed: go straight to live recording, don't loop through every setting */
   }
   return null;
 }
-async function encodeWith(cfg,onp){
+async function encodeWith(cfg,onp,limit){
   const chunks=[];let desc=null,err=null;
   const enc=new VideoEncoder({output:(ch,meta)=>{const dc=meta&&meta.decoderConfig;if(!desc&&dc&&dc.description){const x=dc.description;desc=ArrayBuffer.isView(x)?new Uint8Array(x.buffer,x.byteOffset,x.byteLength).slice():new Uint8Array(x.slice(0))}
     const b=new Uint8Array(ch.byteLength);ch.copyTo(b);chunks.push({b,key:ch.type==='key',ts:ch.timestamp,dur:ch.duration||1e6/FPS})},error:e=>{err=e}});
   enc.configure(cfg);
   const k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d');
-  const total=Math.round(vlen()/1000*FPS);
+  const total=limit||Math.round(vlen()/1000*FPS);
   for(let f=0;f<total;f++){
     if(err)throw err;
     vframe(c,f*1000/FPS);
     const fr=new VideoFrame(k,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});
     enc.encode(fr,{keyFrame:f%(FPS*2)===0});fr.close();
     while(enc.encodeQueueSize>8&&!err)await pause(2);
-    if(f%10===0){onp(f/total);await pause(0)}
+    if(f%10===0){onp&&onp(f/total);await pause(0)}
   }
-  await enc.flush();enc.close();
+  /* some phone encoders never settle the flush: give up after 20 s instead of sitting at 99% */
+  await Promise.race([enc.flush(),pause(20000).then(()=>{throw new Error('flush timeout')})]).finally(()=>{try{enc.close()}catch(e){}});
   if(err)throw err;
-  if(!desc||!chunks.length||chunks.some((x,i)=>i&&x.ts<=chunks[i-1].ts))return null;
+  if(!desc||!chunks.length)return null;
+  /* phone hardware encoders often use B-frames: chunks come in decode order with timestamps out of order.
+     Give them decode times (the sorted presentation times) and keep the difference as a composition offset. */
+  if(chunks.some((x,i)=>i&&x.ts<=chunks[i-1].ts)){
+    const pts=chunks.map(x=>x.ts),srt=[...pts].sort((a,b)=>a-b);
+    if(srt.some((t,i)=>i&&t===srt[i-1]))return null;
+    chunks.forEach((x,i)=>{x.cto=pts[i]-srt[i];x.ts=srt[i]});vlog.push('reordered frames');
+  }
   return mp4(chunks,desc);
 }
 async function recordLive(onp){
@@ -1128,7 +1139,7 @@ let vid=null;
 async function makeVideo(onp){
   let blob=null;vlog=[];
   try{blob=await encodeMp4(onp)}catch(e){blob=null;vlog.push(String(e))}
-  if(blob)vlog.push('frames');else blob=await recordLive(onp);
+  if(blob)vlog.push('frames');else blob=await recordLive(p=>onp(p,true)); /* second pass in real time: say so, so it doesn't look like a loop */
   console.info('Paragliding Wrap video:',vlog.join(' | '));
   return blob?{blob,name:`${base()}.${blob.type.includes('mp4')?'mp4':'webm'}`}:null;
 }
@@ -1197,7 +1208,7 @@ $('#vid').addEventListener('click',async e=>{
     deliver(vid.name,vid.blob,false,'video');return}
   const was=held;if(!was){held=true;heldAt=performance.now()}
   const lb=$('#vid b');btn.disabled=true;lb.textContent='Making the video 0%';
-  try{vid=await makeVideo(p=>{lb.textContent=`Making the video ${Math.round(p*100)}%`})}catch(err){vid=null}
+  try{vid=await makeVideo((p,live)=>{lb.textContent=`${live?'Recording':'Making'} the video ${Math.round(p*100)}%`})}catch(err){vid=null}
   finally{btn.disabled=false;if(!was)resume()}
   if(!vid){lb.textContent='Video';toast("This browser can't make the video. Try Chrome or Safari.");return}
   count('saved-video');
